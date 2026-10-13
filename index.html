@@ -2303,6 +2303,7 @@
     let fbDb = null;
     let fbAuth = null;
     let fbReady = false;
+    let fbDataLoaded = false; // Guard: true only after Firebase data fully loaded — prevents saving hardcoded defaults over real data
     let fbUser = null;
 
     // Initialize Firebase (only if config is filled in)
@@ -2389,6 +2390,15 @@
 
     // Load all data after sign-in (if Firebase empty, push local data up)
     function fbLoadAllData() {
+      fbDataLoaded = false;
+      var _loadsPending = 6; // 6 parallel async loads
+      function _onLoadDone() {
+        _loadsPending--;
+        if (_loadsPending <= 0) {
+          fbDataLoaded = true;
+          console.log('Firebase: all data loaded — saves now enabled');
+        }
+      }
       fbLoadFormulaDB(function(fbFormulas) {
         if (fbFormulas && Array.isArray(fbFormulas) && fbFormulas.length > 0) {
           formulaDatabase.length = 0;
@@ -2400,9 +2410,11 @@
         }
         initFormulaNextId();
         initFormulaGrid();
+        _onLoadDone();
       });
       fbLoadSuppDB(function() {
         initSuppDropdowns();
+        _onLoadDone();
       });
       // Load category lists from Firebase
       if (fbDb) {
@@ -2416,7 +2428,8 @@
           }
           rebuildCatSelectOptions('ns-category', suppCategories);
           refreshAllSuppDropdowns();
-        });
+          _onLoadDone();
+        }).catch(function() { _onLoadDone(); });
         fbDb.ref('pedCategories').once('value').then(function(snap) {
           var data = snap.val();
           if (data && Array.isArray(data) && data.length > 0) {
@@ -2427,11 +2440,15 @@
           }
           rebuildCatSelectOptions('fm-category', pedCategories);
           populateFormulaDropdown();
-        });
+          _onLoadDone();
+        }).catch(function() { _onLoadDone(); });
+      } else {
+        _onLoadDone(); _onLoadDone(); // suppCategories + pedCategories skipped
       }
       fbLoadFoodOptions(function() {
         fbLoadFoodDB(function() {
           populateFoodCategories();
+          _onLoadDone();
         });
       });
       // Stock: load from Firebase, if empty push local data up
@@ -2449,13 +2466,16 @@
           }
           renderStockCatFilterBar();
           renderStockList();
-        });
+          _onLoadDone();
+        }).catch(function() { _onLoadDone(); });
+      } else {
+        _onLoadDone(); // stock skipped
       }
     }
 
     // Push ALL local data to Firebase (manual sync)
     function fbSyncAllToCloud() {
-      if (!fbReady || !fbDb) return;
+      if (!fbReady || !fbDb || !fbDataLoaded) return;
       fbDb.ref('formulaDatabase').set(formulaDatabase);
       fbDb.ref('supplements').set({ items: suppDB, nextId: suppNextId });
       fbDb.ref('suppCategories').set(suppCategories);
@@ -2553,7 +2573,7 @@
     function fbSaveSuppDB() {
       // Always cache locally for offline / signed-out access
       localSave('suppDB', { items: suppDB, nextId: suppNextId });
-      if (!fbReady) return;
+      if (!fbReady || !fbDataLoaded) return;
       fbDb.ref('supplements').set({ items: suppDB, nextId: suppNextId });
     }
 
@@ -2577,7 +2597,7 @@
     // --- Firebase: Ped Milk / Formula Database ---
     function fbSaveFormulaDB() {
       localSave('formulaDB', formulaDatabase);
-      if (!fbReady) return;
+      if (!fbReady || !fbDataLoaded) return;
       fbDb.ref('formulaDatabase').set(formulaDatabase);
     }
 
@@ -2595,7 +2615,7 @@
 
     // Upload local hardcoded formula data to Firebase (run once)
     function fbUploadFormulaDB() {
-      if (!fbReady) return;
+      if (!fbReady || !fbDataLoaded) return;
       fbDb.ref('formulaDatabase').set(formulaDatabase).then(function() {
         console.log('Formula database uploaded to Firebase successfully');
       });
@@ -4559,23 +4579,23 @@
 
     function saveSuppData() {
       localSave('suppDB', { items: suppDB, nextId: suppNextId });
-      if (fbReady && fbDb) fbDb.ref('supplements').set({ items: suppDB, nextId: suppNextId });
+      if (fbReady && fbDb && fbDataLoaded) fbDb.ref('supplements').set({ items: suppDB, nextId: suppNextId });
     }
 
     function saveFormulaData() {
       localSave('formulaDB', formulaDatabase);
-      if (fbReady && fbDb) fbDb.ref('formulaDatabase').set(formulaDatabase);
+      if (fbReady && fbDb && fbDataLoaded) fbDb.ref('formulaDatabase').set(formulaDatabase);
     }
 
     function saveCatList() {
       if (catMgrType === 'supp') {
         localSave('suppCategories', suppCategories);
-        if (fbReady && fbDb) fbDb.ref('suppCategories').set(suppCategories);
+        if (fbReady && fbDb && fbDataLoaded) fbDb.ref('suppCategories').set(suppCategories);
         rebuildCatSelectOptions('ns-category', suppCategories);
         refreshAllSuppDropdowns();
       } else {
         localSave('pedCategories', pedCategories);
-        if (fbReady && fbDb) fbDb.ref('pedCategories').set(pedCategories);
+        if (fbReady && fbDb && fbDataLoaded) fbDb.ref('pedCategories').set(pedCategories);
         rebuildCatSelectOptions('fm-category', pedCategories);
         populateFormulaDropdown();
       }
@@ -6332,7 +6352,7 @@
     // Persistence for stock (localStorage + Firebase shared path)
     function saveStockToFirebase() {
       localSave('stockData', { items: stockItems, categories: stockCategories });
-      if (!fbReady || !fbDb) return;
+      if (!fbReady || !fbDb || !fbDataLoaded) return;
       fbDb.ref('stock').set({
         items: stockItems,
         categories: stockCategories
@@ -6361,94 +6381,9 @@
     }
 
     // ========== Food Tab: TMH Food List ==========
-    var tmhFoodDB = [
-      // 穀品 Starch
-      {id:1, cat:'穀品', name:'白粥(飯粥)', portion:'1碗', wt:225, kcal:181, pro:3.0, fat:0.3, cho:40.8, fib:0.2, na:5, k:18, p:26, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食','低渣']},
-      {id:2, cat:'穀品', name:'皮蛋瘦肉粥', portion:'1碗', wt:225, kcal:218, pro:10.2, fat:5.3, cho:31.5, fib:0.3, na:320, k:98, p:85, texture:['糊餐','碎餐','軟餐','普通'], diet:['低渣']},
-      {id:3, cat:'穀品', name:'白飯', portion:'1碗', wt:200, kcal:260, pro:4.8, fat:0.6, cho:57.4, fib:0.6, na:2, k:22, p:34, texture:['軟餐','普通'], diet:['糖尿','腎','低鈉','素食','低渣']},
-      {id:4, cat:'穀品', name:'粉(米粉/河粉)', portion:'1碗', wt:200, kcal:218, pro:3.2, fat:0.8, cho:49.6, fib:0.2, na:150, k:10, p:20, texture:['碎餐','軟餐','普通'], diet:['腎','素食','低渣']},
-      {id:5, cat:'穀品', name:'通粉(macaroni)', portion:'1碗', wt:200, kcal:248, pro:8.6, fat:1.2, cho:50.0, fib:1.8, na:4, k:44, p:76, texture:['碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食']},
-      {id:6, cat:'穀品', name:'意粉(spaghetti)', portion:'1碗', wt:200, kcal:248, pro:8.6, fat:1.2, cho:50.0, fib:1.8, na:4, k:44, p:76, texture:['碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食']},
-      {id:7, cat:'穀品', name:'方包(白)', portion:'1片', wt:40, kcal:103, pro:3.7, fat:1.2, cho:19.6, fib:0.8, na:190, k:38, p:32, texture:['軟餐','普通'], diet:['糖尿','素食','低渣']},
-      {id:8, cat:'穀品', name:'麥包', portion:'1片', wt:40, kcal:95, pro:4.0, fat:1.2, cho:17.4, fib:2.0, na:180, k:82, p:56, texture:['軟餐','普通'], diet:['糖尿','素食','高纖']},
-      {id:9, cat:'穀品', name:'粟米片(corn flakes)', portion:'1碗(30g)', wt:30, kcal:113, pro:2.0, fat:0.2, cho:25.4, fib:0.3, na:200, k:26, p:12, texture:['普通'], diet:['糖尿','素食','低渣']},
-      {id:10, cat:'穀品', name:'芝麻糊', portion:'1碗', wt:250, kcal:175, pro:3.5, fat:5.0, cho:28.0, fib:1.2, na:35, k:50, p:40, texture:['流質','糊餐'], diet:['素食']},
-      // 奶類 Dairy
-      {id:11, cat:'奶類', name:'鮮奶(全脂)', portion:'1杯', wt:240, kcal:149, pro:8.0, fat:8.2, cho:11.4, fib:0, na:105, k:349, p:227, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','素食']},
-      {id:12, cat:'奶類', name:'脫脂奶', portion:'1杯', wt:240, kcal:83, pro:8.3, fat:0.2, cho:12.2, fib:0, na:103, k:382, p:247, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','素食','低渣']},
-      {id:13, cat:'奶類', name:'低脂奶', portion:'1杯', wt:240, kcal:122, pro:8.1, fat:4.8, cho:11.7, fib:0, na:107, k:366, p:232, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','素食']},
-      {id:14, cat:'奶類', name:'豆漿(無糖)', portion:'1杯', wt:240, kcal:80, pro:7.0, fat:4.0, cho:4.0, fib:0.5, na:10, k:118, p:60, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食']},
-      {id:15, cat:'奶類', name:'低鈣奶', portion:'1杯', wt:240, kcal:122, pro:8.1, fat:4.8, cho:11.7, fib:0, na:107, k:200, p:120, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','腎','素食']},
-      // 蛋類 Eggs
-      {id:16, cat:'蛋類', name:'烚蛋', portion:'1隻', wt:50, kcal:78, pro:6.3, fat:5.3, cho:0.6, fib:0, na:62, k:63, p:86, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','低渣']},
-      {id:17, cat:'蛋類', name:'蒸水蛋', portion:'1份', wt:65, kcal:85, pro:6.5, fat:6.0, cho:0.8, fib:0, na:150, k:65, p:88, texture:['糊餐','碎餐','軟餐','普通'], diet:['糖尿','低渣']},
-      {id:18, cat:'蛋類', name:'炒蛋', portion:'1份', wt:60, kcal:120, pro:7.0, fat:9.5, cho:1.2, fib:0, na:170, k:70, p:90, texture:['碎餐','軟餐','普通'], diet:['糖尿','低渣']},
-      {id:19, cat:'蛋類', name:'奄列(omelette)', portion:'1份', wt:65, kcal:130, pro:7.5, fat:10.0, cho:1.0, fib:0, na:180, k:72, p:92, texture:['碎餐','軟餐','普通'], diet:['糖尿','低渣']},
-      // 湯 Soup
-      {id:20, cat:'湯', name:'菜湯(clear)', portion:'1碗', wt:240, kcal:30, pro:1.0, fat:0.5, cho:5.0, fib:0.5, na:380, k:120, p:20, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','素食']},
-      {id:21, cat:'湯', name:'忌廉湯(cream soup)', portion:'1碗', wt:240, kcal:150, pro:4.0, fat:8.0, cho:15.0, fib:0.5, na:480, k:180, p:85, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:[]},
-      {id:22, cat:'湯', name:'肉碎菜湯', portion:'1碗', wt:240, kcal:80, pro:5.0, fat:3.0, cho:8.0, fib:1.0, na:420, k:160, p:55, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿']},
-      {id:23, cat:'湯', name:'滾湯(中式)', portion:'1碗', wt:240, kcal:40, pro:2.0, fat:1.0, cho:5.0, fib:0.3, na:450, k:100, p:30, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿']},
-      {id:24, cat:'湯', name:'老火湯', portion:'1碗', wt:240, kcal:60, pro:3.0, fat:2.0, cho:6.0, fib:0.5, na:500, k:250, p:60, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:[]},
-      // 肉類 Meat
-      {id:25, cat:'肉類', name:'蒸魚(白肉魚)', portion:'1份', wt:100, kcal:105, pro:19.0, fat:2.8, cho:0, fib:0, na:60, k:340, p:200, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','低渣']},
-      {id:26, cat:'肉類', name:'豬肉(瘦/免治)', portion:'1份', wt:100, kcal:143, pro:21.0, fat:6.2, cho:0, fib:0, na:50, k:315, p:190, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','低渣']},
-      {id:27, cat:'肉類', name:'雞肉(去皮)', portion:'1份', wt:100, kcal:165, pro:23.0, fat:7.6, cho:0, fib:0, na:65, k:220, p:180, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','低渣']},
-      {id:28, cat:'肉類', name:'牛肉(瘦)', portion:'1份', wt:100, kcal:155, pro:22.0, fat:7.0, cho:0, fib:0, na:55, k:330, p:200, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','低渣']},
-      {id:29, cat:'肉類', name:'豆腐(硬)', portion:'1磚', wt:150, kcal:108, pro:11.4, fat:6.0, cho:2.4, fib:0.3, na:12, k:150, p:120, texture:['糊餐','碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食']},
-      {id:30, cat:'肉類', name:'蒸肉餅', portion:'1份', wt:100, kcal:180, pro:18.0, fat:11.0, cho:2.0, fib:0, na:350, k:250, p:160, texture:['碎餐','軟餐','普通'], diet:['糖尿','低渣']},
-      {id:31, cat:'肉類', name:'咕嚕肉', portion:'1份', wt:120, kcal:220, pro:14.0, fat:12.0, cho:14.0, fib:0.5, na:420, k:200, p:140, texture:['軟餐','普通'], diet:[]},
-      {id:32, cat:'肉類', name:'滑蛋蝦仁', portion:'1份', wt:120, kcal:155, pro:14.0, fat:9.0, cho:4.0, fib:0, na:380, k:160, p:170, texture:['碎餐','軟餐','普通'], diet:['糖尿']},
-      // 調味醬類 Sauce
-      {id:33, cat:'調味醬類', name:'茄汁', portion:'1湯匙', wt:15, kcal:15, pro:0.2, fat:0, cho:3.6, fib:0, na:170, k:55, p:5, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['素食']},
-      {id:34, cat:'調味醬類', name:'豉油', portion:'1湯匙', wt:18, kcal:8, pro:1.3, fat:0, cho:0.8, fib:0, na:900, k:32, p:15, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['素食']},
-      {id:35, cat:'調味醬類', name:'蠔油', portion:'1湯匙', wt:18, kcal:9, pro:0.2, fat:0, cho:2.0, fib:0, na:490, k:8, p:5, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:[]},
-      {id:36, cat:'調味醬類', name:'花生醬', portion:'1湯匙', wt:16, kcal:94, pro:4.0, fat:8.0, cho:3.0, fib:0.9, na:73, k:103, p:50, texture:['糊餐','普通'], diet:['糖尿','素食']},
-      {id:37, cat:'調味醬類', name:'果醬', portion:'1湯匙', wt:20, kcal:50, pro:0.1, fat:0, cho:13.0, fib:0.2, na:6, k:10, p:2, texture:['糊餐','普通'], diet:['腎','低鈉','素食']},
-      // 主食 Main
-      {id:38, cat:'主食', name:'粟米肉粒飯', portion:'1碟', wt:350, kcal:480, pro:18.0, fat:12.0, cho:72.0, fib:2.0, na:550, k:280, p:180, texture:['軟餐','普通'], diet:['糖尿']},
-      {id:39, cat:'主食', name:'豉汁排骨飯(pork rib)', portion:'1碟', wt:350, kcal:520, pro:22.0, fat:16.0, cho:68.0, fib:1.0, na:600, k:300, p:200, texture:['軟餐','普通'], diet:[]},
-      {id:40, cat:'主食', name:'蒸魚飯', portion:'1碟', wt:350, kcal:420, pro:24.0, fat:6.0, cho:65.0, fib:0.5, na:350, k:350, p:220, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉']},
-      {id:41, cat:'主食', name:'菜肉包 (steamed bun)', portion:'1個', wt:80, kcal:170, pro:6.0, fat:4.0, cho:27.0, fib:1.0, na:280, k:60, p:50, texture:['軟餐','普通'], diet:['糖尿']},
-      {id:42, cat:'主食', name:'叉燒飯', portion:'1碟', wt:350, kcal:510, pro:20.0, fat:14.0, cho:72.0, fib:0.5, na:580, k:280, p:190, texture:['軟餐','普通'], diet:[]},
-      {id:43, cat:'主食', name:'湯米粉(plain)', portion:'1碗', wt:300, kcal:250, pro:5.0, fat:1.5, cho:54.0, fib:0.3, na:420, k:30, p:25, texture:['碎餐','軟餐','普通'], diet:['腎','素食','低渣']},
-      {id:44, cat:'主食', name:'炒飯', portion:'1碟', wt:300, kcal:450, pro:12.0, fat:15.0, cho:65.0, fib:1.5, na:650, k:150, p:120, texture:['普通'], diet:[]},
-      {id:45, cat:'主食', name:'粥粉麵套餐', portion:'1份', wt:400, kcal:350, pro:12.0, fat:5.0, cho:62.0, fib:1.0, na:500, k:120, p:80, texture:['碎餐','軟餐','普通'], diet:['糖尿']},
-      // 蔬菜 Vegetables
-      {id:46, cat:'蔬菜', name:'菜心(灼)', portion:'1碗', wt:100, kcal:22, pro:1.8, fat:0.3, cho:3.2, fib:1.5, na:35, k:260, p:38, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食','高纖']},
-      {id:47, cat:'蔬菜', name:'白菜(灼)', portion:'1碗', wt:100, kcal:15, pro:1.2, fat:0.2, cho:2.2, fib:1.0, na:40, k:200, p:28, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食','高纖']},
-      {id:48, cat:'蔬菜', name:'西蘭花(灼)', portion:'1碗', wt:100, kcal:35, pro:3.0, fat:0.4, cho:5.0, fib:2.6, na:30, k:316, p:66, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食','高纖']},
-      {id:49, cat:'蔬菜', name:'冬瓜(煮)', portion:'1碗', wt:100, kcal:12, pro:0.4, fat:0.2, cho:2.4, fib:0.5, na:5, k:108, p:15, texture:['碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食']},
-      {id:50, cat:'蔬菜', name:'蕃茄(生)', portion:'1個', wt:120, kcal:22, pro:1.1, fat:0.2, cho:4.7, fib:1.4, na:6, k:284, p:29, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食','高纖']},
-      {id:51, cat:'蔬菜', name:'南瓜(煮)', portion:'1碗', wt:100, kcal:26, pro:1.0, fat:0.1, cho:6.5, fib:0.5, na:1, k:340, p:44, texture:['糊餐','碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食']},
-      {id:52, cat:'蔬菜', name:'紅蘿蔔(煮)', portion:'1碗', wt:100, kcal:35, pro:0.8, fat:0.2, cho:7.6, fib:2.8, na:58, k:235, p:30, texture:['糊餐','碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食','高纖']},
-      {id:53, cat:'蔬菜', name:'菠菜(灼)', portion:'1碗', wt:100, kcal:23, pro:2.9, fat:0.4, cho:1.4, fib:2.2, na:70, k:466, p:40, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食','高纖']},
-      // 生果 Fruit
-      {id:54, cat:'生果', name:'蘋果', portion:'1個(中)', wt:150, kcal:78, pro:0.4, fat:0.2, cho:20.7, fib:3.6, na:2, k:160, p:17, texture:['碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食','高纖']},
-      {id:55, cat:'生果', name:'香蕉', portion:'1條(中)', wt:120, kcal:107, pro:1.3, fat:0.4, cho:27.2, fib:3.1, na:1, k:422, p:26, texture:['糊餐','碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食','高纖']},
-      {id:56, cat:'生果', name:'橙', portion:'1個(中)', wt:150, kcal:70, pro:1.3, fat:0.2, cho:17.6, fib:3.6, na:0, k:237, p:21, texture:['碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食','高纖']},
-      {id:57, cat:'生果', name:'西瓜', portion:'1片', wt:200, kcal:60, pro:1.2, fat:0.3, cho:15.2, fib:0.8, na:2, k:224, p:22, texture:['碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食']},
-      {id:58, cat:'生果', name:'木瓜', portion:'1/4個', wt:150, kcal:59, pro:0.9, fat:0.2, cho:14.9, fib:2.7, na:12, k:257, p:8, texture:['糊餐','碎餐','軟餐','普通'], diet:['糖尿','低鈉','素食','高纖']},
-      {id:59, cat:'生果', name:'梨', portion:'1個(中)', wt:170, kcal:96, pro:0.6, fat:0.2, cho:25.7, fib:5.3, na:2, k:206, p:20, texture:['碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食','高纖']},
-      {id:60, cat:'生果', name:'提子', portion:'1碗', wt:80, kcal:55, pro:0.6, fat:0.1, cho:14.4, fib:0.7, na:2, k:152, p:16, texture:['普通'], diet:['糖尿','腎','低鈉','素食']},
-      // 飲品 Drinks
-      {id:61, cat:'飲品', name:'清茶', portion:'1杯', wt:240, kcal:2, pro:0, fat:0, cho:0, fib:0, na:5, k:20, p:2, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食','低渣']},
-      {id:62, cat:'飲品', name:'檸茶(甜)', portion:'1杯', wt:240, kcal:70, pro:0, fat:0, cho:18.0, fib:0, na:5, k:25, p:2, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['腎','低鈉','素食','低渣']},
-      {id:63, cat:'飲品', name:'奶茶', portion:'1杯', wt:240, kcal:100, pro:3.0, fat:4.0, cho:13.0, fib:0, na:50, k:130, p:80, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['低渣']},
-      {id:64, cat:'飲品', name:'咖啡(走)', portion:'1杯', wt:240, kcal:5, pro:0.3, fat:0, cho:0, fib:0, na:5, k:60, p:5, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食','低渣']},
-      {id:65, cat:'飲品', name:'阿華田/好立克', portion:'1杯', wt:250, kcal:160, pro:4.0, fat:3.0, cho:28.0, fib:0, na:100, k:200, p:100, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:[]},
-      {id:66, cat:'飲品', name:'蘋果汁', portion:'1杯', wt:240, kcal:112, pro:0.2, fat:0.3, cho:28.0, fib:0.2, na:7, k:250, p:17, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['低鈉','素食','低渣']},
-      {id:67, cat:'飲品', name:'橙汁', portion:'1杯', wt:240, kcal:110, pro:1.7, fat:0.5, cho:25.8, fib:0.5, na:2, k:496, p:42, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['低鈉','素食','低渣']},
-      // 三文治 Sandwich
-      {id:68, cat:'三文治', name:'雞蛋三文治', portion:'1份', wt:100, kcal:230, pro:10.0, fat:10.0, cho:24.0, fib:1.0, na:400, k:100, p:110, texture:['軟餐','普通'], diet:['糖尿']},
-      {id:69, cat:'三文治', name:'火腿三文治', portion:'1份', wt:100, kcal:240, pro:11.0, fat:9.0, cho:26.0, fib:1.0, na:550, k:120, p:130, texture:['軟餐','普通'], diet:['糖尿']},
-      {id:70, cat:'三文治', name:'吞拿魚三文治', portion:'1份', wt:110, kcal:260, pro:14.0, fat:11.0, cho:24.0, fib:1.0, na:480, k:140, p:140, texture:['軟餐','普通'], diet:['糖尿']},
-      // 營養補充品 Supplement
-      {id:71, cat:'營養補充品', name:'Fresubin Protein Powder (1.5g)', portion:'1包', wt:7.5, kcal:31, pro:6.4, fat:0.1, cho:0.3, fib:0, na:27, k:0, p:0, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['糖尿','腎','低鈉','素食']},
-      {id:72, cat:'營養補充品', name:'Polycal 糖粉', portion:'1湯匙(5g)', wt:5, kcal:19, pro:0, fat:0, cho:4.7, fib:0, na:0, k:0, p:0, texture:['流質','糊餐','碎餐','軟餐','普通'], diet:['腎','低鈉','素食']},
-      {id:73, cat:'營養補充品', name:'Ensure (RTD 237mL)', portion:'1罐', wt:237, kcal:220, pro:9.0, fat:6.0, cho:33.0, fib:0, na:200, k:370, p:200, texture:['流質','糊餐'], diet:['糖尿']}
-    ];
-    var tmhFoodNextId = 74;
+    // Data loaded from Firebase — no hardcoded items (prevents overwrite race condition)
+    var tmhFoodDB = [];
+    var tmhFoodNextId = 1;
 
     var FOOD_CATEGORIES = ['穀品','奶類','蛋類','湯','肉類','調味醬類','主食','蔬菜','生果','飲品','三文治','營養補充品'];
     var FOOD_TEXTURES = ['流質','糊餐','碎餐','軟餐','普通'];
@@ -6606,7 +6541,7 @@
 
     function saveFoodOptions() {
       localSave('foodOptions', { categories: FOOD_CATEGORIES, textures: FOOD_TEXTURES, diets: FOOD_DIETS, allergens: FOOD_ALLERGENS });
-      if (!fbReady) return;
+      if (!fbReady || !fbDataLoaded) return;
       fbDb.ref('foodOptions').set({ categories: FOOD_CATEGORIES, textures: FOOD_TEXTURES, diets: FOOD_DIETS, allergens: FOOD_ALLERGENS });
     }
 
@@ -6981,7 +6916,7 @@
     // --- Firebase: Food CRUD ---
     function fbSaveFoodDB() {
       localSave('tmhFoodDB', { items: tmhFoodDB, nextId: tmhFoodNextId });
-      if (!fbReady) return;
+      if (!fbReady || !fbDataLoaded) return;
       fbDb.ref('tmhFoodDB').set({ items: tmhFoodDB, nextId: tmhFoodNextId });
     }
 
@@ -7002,7 +6937,7 @@
     }
 
     function fbUploadFoodDB() {
-      if (!fbReady) return;
+      if (!fbReady || !fbDataLoaded) return;
       fbDb.ref('tmhFoodDB').set({ items: tmhFoodDB, nextId: tmhFoodNextId }).then(function() {
         console.log('Food database uploaded to Firebase');
         // Show success feedback
