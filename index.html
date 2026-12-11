@@ -654,10 +654,10 @@
           </div>
         </div>
       </div>
-      <!-- Adjustment factors (aligned to 3 columns matching above) -->
+      <!-- Adjustment factors: Row 1 (primary), Row 2 (secondary), Row 3 (final = 1 × 2) -->
       <div class="input-row three" style="margin-top:8px;">
         <div class="input-group">
-          <label class="input-label">Energy Adj. <span onclick="toggleEnergyAdjRef()" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;cursor:pointer;vertical-align:middle;margin-left:2px;line-height:1;">!</span></label>
+          <label class="input-label">Energy Adj. 1 <span onclick="toggleEnergyAdjRef()" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;cursor:pointer;vertical-align:middle;margin-left:2px;line-height:1;">!</span></label>
           <input type="number" class="input-field" id="ped-energy-adj" placeholder="1" value="1" step="0.1" min="0" oninput="calculatePedRealtime()" onfocus="this.select()">
           <div id="energy-adj-ref-table" style="display:none;margin-top:6px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:8px;padding:8px;font-size:12px;width:max-content;max-width:100%;">
             <table style="border-collapse:collapse;width:100%;">
@@ -673,12 +673,42 @@
           </div>
         </div>
         <div class="input-group">
-          <label class="input-label">Protein Adj.</label>
+          <label class="input-label">Protein Adj. 1</label>
           <input type="number" class="input-field" id="ped-protein-adj" placeholder="1" value="1" step="0.1" min="0" oninput="calculatePedRealtime()" onfocus="this.select()">
         </div>
         <div class="input-group">
-          <label class="input-label">Fluid Adj.</label>
+          <label class="input-label">Fluid Adj. 1</label>
           <input type="number" class="input-field" id="ped-fluid-adj" placeholder="1" value="1" step="0.1" min="0" oninput="calculatePedRealtime()" onfocus="this.select()">
+        </div>
+      </div>
+      <!-- Second adjustment row (default 1 = no extra adjustment) -->
+      <div class="input-row three" style="margin-top:6px;">
+        <div class="input-group">
+          <label class="input-label">Energy Adj. 2</label>
+          <input type="number" class="input-field" id="ped-energy-adj2" placeholder="1" value="1" step="0.1" min="0" oninput="calculatePedRealtime()" onfocus="this.select()">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Protein Adj. 2</label>
+          <input type="number" class="input-field" id="ped-protein-adj2" placeholder="1" value="1" step="0.1" min="0" oninput="calculatePedRealtime()" onfocus="this.select()">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Fluid Adj. 2</label>
+          <input type="number" class="input-field" id="ped-fluid-adj2" placeholder="1" value="1" step="0.1" min="0" oninput="calculatePedRealtime()" onfocus="this.select()">
+        </div>
+      </div>
+      <!-- Final combined adjustment factors (Adj1 × Adj2) -->
+      <div class="input-row three" style="margin-top:6px;">
+        <div class="input-group">
+          <label class="input-label" style="color:var(--accent);">Final Energy</label>
+          <div class="input-field" id="ped-energy-adj-final" style="display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);background:var(--accent-light);">1.00</div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" style="color:var(--accent);">Final Protein</label>
+          <div class="input-field" id="ped-protein-adj-final" style="display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);background:var(--accent-light);">1.00</div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" style="color:var(--accent);">Final Fluid</label>
+          <div class="input-field" id="ped-fluid-adj-final" style="display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);background:var(--accent-light);">1.00</div>
         </div>
       </div>
       <div id="ped-req-results" class="result-box">
@@ -3464,12 +3494,28 @@
     function calculatePedRealtime() {
       var rv = getPedReqValues();
       var weight = rv.weight;
-      var energyAdj = parseFloat(document.getElementById('ped-energy-adj').value);
-      var proteinAdj = parseFloat(document.getElementById('ped-protein-adj').value);
-      var fluidAdj = parseFloat(document.getElementById('ped-fluid-adj').value);
-      if (isNaN(energyAdj) || energyAdj <= 0) energyAdj = 1;
-      if (isNaN(proteinAdj) || proteinAdj <= 0) proteinAdj = 1;
-      if (isNaN(fluidAdj) || fluidAdj <= 0) fluidAdj = 1;
+      // Primary adjustments (Adj. 1)
+      var energyAdj1 = parseFloat(document.getElementById('ped-energy-adj').value);
+      var proteinAdj1 = parseFloat(document.getElementById('ped-protein-adj').value);
+      var fluidAdj1 = parseFloat(document.getElementById('ped-fluid-adj').value);
+      if (isNaN(energyAdj1) || energyAdj1 <= 0) energyAdj1 = 1;
+      if (isNaN(proteinAdj1) || proteinAdj1 <= 0) proteinAdj1 = 1;
+      if (isNaN(fluidAdj1) || fluidAdj1 <= 0) fluidAdj1 = 1;
+      // Secondary adjustments (Adj. 2) — default 1 means no extra adjustment
+      var energyAdj2 = parseFloat(document.getElementById('ped-energy-adj2').value);
+      var proteinAdj2 = parseFloat(document.getElementById('ped-protein-adj2').value);
+      var fluidAdj2 = parseFloat(document.getElementById('ped-fluid-adj2').value);
+      if (isNaN(energyAdj2) || energyAdj2 <= 0) energyAdj2 = 1;
+      if (isNaN(proteinAdj2) || proteinAdj2 <= 0) proteinAdj2 = 1;
+      if (isNaN(fluidAdj2) || fluidAdj2 <= 0) fluidAdj2 = 1;
+      // Final adjustment = Adj1 × Adj2
+      var energyAdj = energyAdj1 * energyAdj2;
+      var proteinAdj = proteinAdj1 * proteinAdj2;
+      var fluidAdj = fluidAdj1 * fluidAdj2;
+      // Update the Final display row
+      document.getElementById('ped-energy-adj-final').textContent = energyAdj.toFixed(2);
+      document.getElementById('ped-protein-adj-final').textContent = proteinAdj.toFixed(2);
+      document.getElementById('ped-fluid-adj-final').textContent = fluidAdj.toFixed(2);
 
       var rawEnergy = null, rawProtein = null, rawFluid = null;
 
