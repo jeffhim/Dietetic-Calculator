@@ -294,6 +294,7 @@
           <div class="result-item"><div class="result-value" id="res-actual-bmi">--</div><div class="result-label">Actual BMI (kg/m²)</div></div>
           <div class="result-item"><div class="result-value" id="res-ideal-bw">--</div><div class="result-label">Ideal Body Weight (kg)</div></div>
           <div class="result-item full"><div class="result-value" id="res-adjusted-bw">--</div><div class="result-label">Adjusted Body Weight (kg)</div></div>
+          <div class="result-item full"><div class="result-value" id="res-ideal-bw-range" style="font-size:15px;">--</div><div class="result-label">Ideal BW Range <span style="font-size:9px;color:var(--text-secondary);font-weight:400;">(BMI 18.5–22.9)</span></div></div>
         </div>
         <div class="formula-note"><small><i class="fas fa-info-circle"></i> ABW = Ideal BW + (Actual BW − Ideal BW) ÷ 4</small></div>
       </div>
@@ -3598,6 +3599,7 @@
       document.getElementById('res-actual-bmi').textContent = '--';
       document.getElementById('res-ideal-bw').textContent = '--';
       document.getElementById('res-adjusted-bw').textContent = '--';
+      document.getElementById('res-ideal-bw-range').textContent = '--';
 
       // Need at least height to calculate Ideal BW
       if (!height) return;
@@ -3607,6 +3609,11 @@
 
       // Always show Ideal BW if height is provided
       document.getElementById('res-ideal-bw').textContent = idealBW.toFixed(1);
+
+      // Ideal BW Range based on BMI 18.5–22.9
+      var bwLow = (18.5 * heightM * heightM).toFixed(1);
+      var bwHigh = (22.9 * heightM * heightM).toFixed(1);
+      document.getElementById('res-ideal-bw-range').textContent = bwLow + ' – ' + bwHigh + ' kg';
 
       // Calculate Actual BMI and Adjusted BW only if weight is provided
       if (weight) {
