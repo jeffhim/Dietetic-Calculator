@@ -280,7 +280,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.6;">v12.27</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.6;">v12.28</span></h1>
     <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
     <button id="fb-auth-btn" onclick="fbToggleAuth()" style="background:rgba(255,255,255,0.2);border:none;border-radius:16px;padding:4px 10px;font-size:11px;color:#fff;cursor:pointer;display:none;align-items:center;gap:5px;font-family:inherit;">
       <i class="fas fa-user-circle" style="font-size:14px;"></i>
@@ -2618,6 +2618,8 @@
         if (_loadsPending <= 0) {
           fbDataLoaded = true;
           console.log('Firebase: all data loaded — saves now enabled');
+          // Existing products without a date → set last update to today (one-time backfill)
+          ensureUpdatedAtBackfillAndSave();
         }
       }
       fbLoadFormulaDB(function(fbFormulas) {
@@ -2723,6 +2725,7 @@
         if (data && data.items) {
           suppDB = data.items;
           suppNextId = data.nextId || (suppDB.length > 0 ? Math.max.apply(null, suppDB.map(function(s) { return s.id; })) + 1 : 1);
+          backfillUpdatedAt(suppDB);
           localSave('suppDB', { items: suppDB, nextId: suppNextId });
           initSuppDropdowns();
         }
@@ -2733,7 +2736,8 @@
         if (data && Array.isArray(data) && data.length > 0) {
           formulaDatabase.length = 0;
           data.forEach(function(f) { formulaDatabase.push(f); });
-          localSave('formulaDB', data);
+          backfillUpdatedAt(formulaDatabase);
+          localSave('formulaDB', formulaDatabase);
           initFormulaNextId();
           initFormulaGrid();
         }
@@ -2791,6 +2795,44 @@
     }
 
     // --- Firebase: Supplements CRUD ---
+    // Last-updated date helpers (YYYY-MM-DD)
+    function todayDateStr() {
+      var d = new Date();
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+    function formatLastUpdated(iso) {
+      if (!iso || typeof iso !== 'string') return '';
+      return iso;
+    }
+    function backfillUpdatedAt(arr) {
+      if (!Array.isArray(arr)) return false;
+      var today = todayDateStr();
+      var changed = false;
+      arr.forEach(function(item) {
+        if (item && !item.updatedAt) {
+          item.updatedAt = today;
+          changed = true;
+        }
+      });
+      return changed;
+    }
+    function ensureUpdatedAtBackfillAndSave() {
+      var sc = backfillUpdatedAt(suppDB);
+      var fc = backfillUpdatedAt(formulaDatabase);
+      if (sc) {
+        localSave('suppDB', { items: suppDB, nextId: suppNextId });
+        if (fbReady && fbDb && fbDataLoaded) fbDb.ref('supplements').set({ items: suppDB, nextId: suppNextId });
+      }
+      if (fc) {
+        localSave('formulaDB', formulaDatabase);
+        if (fbReady && fbDb && fbDataLoaded) fbDb.ref('formulaDatabase').set(formulaDatabase);
+      }
+      if (sc || fc) console.log('Backfilled updatedAt to ' + todayDateStr() + ' for items missing a date');
+    }
+
     function fbSaveSuppDB() {
       // Always cache locally for offline / signed-out access
       localSave('suppDB', { items: suppDB, nextId: suppNextId });
@@ -2848,12 +2890,14 @@
       if (cachedSupp && cachedSupp.items && cachedSupp.items.length > 0) {
         suppDB = cachedSupp.items;
         suppNextId = cachedSupp.nextId || (suppDB.length > 0 ? Math.max.apply(null, suppDB.map(function(s) { return s.id; })) + 1 : 1);
+        if (backfillUpdatedAt(suppDB)) localSave('suppDB', { items: suppDB, nextId: suppNextId });
         console.log('Loaded ' + suppDB.length + ' supplements from local cache');
       }
       var cachedFormula = localLoad('formulaDB');
       if (cachedFormula && Array.isArray(cachedFormula) && cachedFormula.length > 0) {
         formulaDatabase.length = 0;
         cachedFormula.forEach(function(f) { formulaDatabase.push(f); });
+        if (backfillUpdatedAt(formulaDatabase)) localSave('formulaDB', formulaDatabase);
         console.log('Loaded ' + formulaDatabase.length + ' formulas from local cache');
       }
       var cachedFood = localLoad('tmhFoodDB');
@@ -4816,6 +4860,7 @@
       SUPP_FIELDS.forEach(function(f) {
         obj[f] = getConvertedNutrientValue('ns-', f);
       });
+      obj.updatedAt = todayDateStr();
       if (suppEditId !== null) {
         // update existing
         var idx = suppDB.findIndex(function(x) { return x.id === suppEditId; });
@@ -4867,7 +4912,8 @@
         }
       });
       if (s.dilution) html += '<tr style="border-bottom: 1px solid var(--border-color);"><td style="padding: 6px 4px; color: var(--text-secondary);">Dilution</td><td style="padding: 6px 4px; text-align: right;">' + formatDilutionDisplay(s.dilution) + '</td></tr>';
-      if (s.notes) html += '<tr><td colspan="2" style="padding: 8px 4px; color: var(--text-secondary); font-style: italic;">' + s.notes + '</td></tr>';
+      if (s.notes) html += '<tr style="border-bottom: 1px solid var(--border-color);"><td colspan="2" style="padding: 8px 4px; color: var(--text-secondary); font-style: italic;">' + s.notes + '</td></tr>';
+      html += '<tr><td colspan="2" style="padding: 12px 4px 4px; text-align:center; font-size:11px; color:var(--text-secondary);">Last updated: ' + (formatLastUpdated(s.updatedAt) || '—') + '</td></tr>';
       html += '</table>';
       document.getElementById('supp-info-body').innerHTML = html;
       document.getElementById('supp-info-modal').classList.add('active');
@@ -5871,6 +5917,7 @@
       SUPP_FIELDS.forEach(function(f) {
         obj[f] = getConvertedNutrientValue('fm-', f);
       });
+      obj.updatedAt = todayDateStr();
       if (formulaEditId !== null) {
         var idx = formulaDatabase.findIndex(function(x) { return x.id === formulaEditId; });
         if (idx >= 0) { obj.id = formulaEditId; formulaDatabase[idx] = obj; }
@@ -5967,8 +6014,9 @@
       });
       html += '<tr style="border-bottom: 1px solid var(--border-color);"><td colspan="2" style="padding: 8px 4px; font-weight: 700; color: var(--accent);">Preparation</td></tr>';
       html += '<tr style="border-bottom: 1px solid var(--border-color);"><td style="padding: 6px 4px; color: var(--text-secondary);">Scoop Weight</td><td style="padding: 6px 4px; text-align: right; font-weight: 600;">' + (f.scoopWeight != null ? f.scoopWeight + ' g' : '--') + '</td></tr>';
-      html += '<tr><td style="padding: 6px 4px; color: var(--text-secondary);">Dilution</td><td style="padding: 6px 4px; text-align: right; font-weight: 600;">' + formatDilutionDisplay(f.dilution) + '</td></tr>';
-      if (f.notes) html += '<tr><td colspan="2" style="padding: 8px 4px; color: var(--text-secondary); font-style: italic;">' + f.notes + '</td></tr>';
+      html += '<tr style="border-bottom: 1px solid var(--border-color);"><td style="padding: 6px 4px; color: var(--text-secondary);">Dilution</td><td style="padding: 6px 4px; text-align: right; font-weight: 600;">' + formatDilutionDisplay(f.dilution) + '</td></tr>';
+      if (f.notes) html += '<tr style="border-bottom: 1px solid var(--border-color);"><td colspan="2" style="padding: 8px 4px; color: var(--text-secondary); font-style: italic;">' + f.notes + '</td></tr>';
+      html += '<tr><td colspan="2" style="padding: 12px 4px 4px; text-align:center; font-size:11px; color:var(--text-secondary);">Last updated: ' + (formatLastUpdated(f.updatedAt) || '—') + '</td></tr>';
       html += '</table>';
       document.getElementById('formula-info-body').innerHTML = html;
       document.getElementById('formula-info-modal').classList.add('active');
@@ -6395,9 +6443,9 @@
           } else {
             // No IDs present: append-only mode (blank template import)
             if (type === 'formula') {
-              newItems.forEach(function(item) { item.id = formulaNextId++; formulaDatabase.push(item); });
+              newItems.forEach(function(item) { item.id = formulaNextId++; item.updatedAt = todayDateStr(); formulaDatabase.push(item); });
             } else {
-              newItems.forEach(function(item) { item.id = suppNextId++; suppDB.push(item); });
+              newItems.forEach(function(item) { item.id = suppNextId++; item.updatedAt = todayDateStr(); suppDB.push(item); });
             }
           }
 
