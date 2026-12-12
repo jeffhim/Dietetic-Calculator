@@ -8,11 +8,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dietetic Calculator">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#059669">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='70' rx='40' ry='18' fill='%238B5A2B'/%3E%3Cellipse cx='50' cy='65' rx='38' ry='16' fill='%23A0522D'/%3E%3Cellipse cx='50' cy='50' rx='42' ry='22' fill='%2390EE90'/%3E%3Cellipse cx='50' cy='48' rx='38' ry='18' fill='%2398FB98'/%3E%3Cellipse cx='35' cy='45' rx='12' ry='8' fill='%23228B22'/%3E%3Cellipse cx='55' cy='42' rx='14' ry='9' fill='%2332CD32'/%3E%3Cellipse cx='70' cy='48' rx='10' ry='7' fill='%23228B22'/%3E%3Cellipse cx='45' cy='38' rx='11' ry='7' fill='%233CB371'/%3E%3Ccircle cx='62' cy='40' r='8' fill='%23FF6347'/%3E%3Cellipse cx='62' cy='37' rx='3' ry='1.5' fill='%23228B22'/%3E%3Cellipse cx='30' cy='50' rx='6' ry='3' fill='%23FFA500' transform='rotate(-20 30 50)'/%3E%3Cellipse cx='72' cy='52' rx='5' ry='2.5' fill='%23FFA500' transform='rotate(15 72 52)'/%3E%3Cellipse cx='48' cy='52' rx='7' ry='4' fill='%2390EE90'/%3E%3Cellipse cx='48' cy='52' rx='5' ry='2.5' fill='%23F0FFF0'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#e891a8">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23FBCFE8'/%3E%3Ccircle cx='50' cy='50' r='36' fill='%23F9A8D4'/%3E%3Cpath d='M50 28c8 0 14 8 14 16 0 12-14 24-14 24S36 56 36 44c0-8 6-16 14-16z' fill='%23FB7185'/%3E%3Ccircle cx='38' cy='38' r='5' fill='%23FDE68A'/%3E%3Ccircle cx='64' cy='40' r='4' fill='%23FDBA74'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" sizes="180x180" href="https://jeffhim.github.io/Jeff-dietetics/apple-touch-icon.png">
   <!-- <link rel="manifest" href="manifest.json"> -->
-  <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&family=SF+Pro+Text:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Cute rounded fonts (Seto-like soft rounded + TC support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Nunito:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <!-- PDF.js for rendering growth charts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -24,51 +27,73 @@
   <script src="https://cdn.jsdelivr.net/npm/firebase@11.7.1/firebase-database-compat.min.js"></script>
   <style>
     :root {
-      --bg-primary: #f0faf6;
-      --bg-secondary: #ffffff;
-      --bg-tertiary: #e6f2ed;
-      --text-primary: #1a2e28;
-      --text-secondary: #5f7a72;
-      --accent: #0d9f6e;
-      --accent-light: rgba(13, 159, 110, 0.12);
-      --accent-gradient: linear-gradient(135deg, #0d9f6e, #06b6a4);
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --card-shadow: 0 2px 12px rgba(13, 159, 110, 0.1);
-      --border-color: rgba(13, 159, 110, 0.12);
-      --pink: #ec4899;
-      --purple: #8b5cf6;
-      --teal: #06b6d4;
-      --header-bg: linear-gradient(135deg, #059669 0%, #0d9488 50%, #0891b2 100%);
-      --tab-active: #059669;
+      /* Soft daylight — warm blush, low glare */
+      --bg-primary: #faf4f1;
+      --bg-secondary: #fffdfb;
+      --bg-tertiary: #f3e6ea;
+      --text-primary: #4a3540;
+      --text-secondary: #9a7380;
+      --accent: #e07a9a;
+      --accent-light: rgba(224, 122, 154, 0.12);
+      --accent-gradient: linear-gradient(135deg, #e891a8 0%, #f0a07a 100%);
+      --success: #d4a0b0;
+      --warning: #e8a06a;
+      --danger: #d96b7a;
+      --card-shadow: 0 4px 16px rgba(180, 120, 140, 0.08);
+      --border-color: rgba(180, 120, 140, 0.14);
+      --pink: #e07a9a;
+      --purple: #c89bb8;
+      --teal: #e8a06a;
+      --header-bg: linear-gradient(120deg, #e891a8 0%, #ebab9a 50%, #efc09a 100%);
+      --tab-active: #e07a9a;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 14px;
     }
     .dark {
-      --bg-primary: #0a1612;
-      --bg-secondary: #132620;
-      --bg-tertiary: #1a3a30;
-      --text-primary: #e8f5f0;
-      --text-secondary: #7fada0;
-      --accent: #34d399;
-      --accent-light: rgba(52, 211, 153, 0.15);
-      --accent-gradient: linear-gradient(135deg, #34d399, #2dd4bf);
-      --success: #34d399;
-      --warning: #fbbf24;
-      --danger: #f87171;
-      --border-color: rgba(52, 211, 153, 0.15);
-      --card-shadow: 0 2px 12px rgba(0,0,0,0.4);
-      --header-bg: linear-gradient(135deg, #065f46 0%, #115e59 50%, #164e63 100%);
-      --tab-active: #34d399;
+      --bg-primary: #1a0f14;
+      --bg-secondary: #2a1520;
+      --bg-tertiary: #3d1f2c;
+      --text-primary: #ffe4ec;
+      --text-secondary: #d4a0b0;
+      --accent: #f9a8d4;
+      --accent-light: rgba(249, 168, 212, 0.18);
+      --accent-gradient: linear-gradient(135deg, #fb7185, #f9a8d4 50%, #fdba74);
+      --success: #f9a8d4;
+      --warning: #fdba74;
+      --danger: #fb7185;
+      --border-color: rgba(249, 168, 212, 0.2);
+      --card-shadow: 0 4px 18px rgba(0,0,0,0.45);
+      --header-bg: linear-gradient(135deg, #9d174d 0%, #be185d 45%, #c2410c 100%);
+      --tab-active: #f9a8d4;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif;
+      font-family: "M PLUS Rounded 1c", "Nunito", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-primary);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 0% -10%, rgba(232, 180, 190, 0.18), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(240, 200, 170, 0.15), transparent),
+        radial-gradient(ellipse 50% 30% at 50% 100%, rgba(230, 190, 200, 0.1), transparent);
       color: var(--text-primary);
       min-height: 100vh;
       padding-bottom: calc(90px + env(safe-area-inset-bottom));
       padding-top: env(safe-area-inset-top);
       overflow-x: hidden;
+      letter-spacing: 0.02em;
+    }
+    html.dark body, body.dark-bg {
+      background-image: none;
+      background-color: var(--bg-primary);
+    }
+    .theme-toggle-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: none; cursor: pointer;
+      background: rgba(255,255,255,0.35);
+      color: #fff; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
     .header {
       background: var(--header-bg);
@@ -77,9 +102,9 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 16px rgba(5, 150, 105, 0.25);
+      box-shadow: 0 3px 14px rgba(180, 120, 140, 0.18);
     }
-    .header h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+    .header h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.12); font-family: "M PLUS Rounded 1c", "Nunito", sans-serif; }
     .tab-bar {
       position: fixed;
       bottom: 0;
@@ -87,6 +112,7 @@
       right: 0;
       background: var(--bg-secondary);
       border-top: 1px solid var(--border-color);
+      box-shadow: 0 -4px 20px rgba(244,114,182,0.08);
       display: flex;
       justify-content: space-around;
       padding: 6px 0 22px;
@@ -117,47 +143,47 @@
     /* Hide edit controls when not signed in */
     body:not(.signed-in) .auth-only { display: none !important; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .card { background: var(--bg-secondary); border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: var(--card-shadow); }
+    .card { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); }
     .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .card-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; }
-    .card-icon.blue { background: linear-gradient(135deg, #0d9f6e, #0891b2); }
-    .card-icon.green { background: linear-gradient(135deg, #10b981, #34d399); }
-    .card-icon.orange { background: linear-gradient(135deg, #f59e0b, #ef4444); }
-    .card-icon.pink { background: linear-gradient(135deg, #ec4899, #f43f5e); }
-    .card-icon.purple { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
-    .card-icon.teal { background: linear-gradient(135deg, #06b6d4, #22d3ee); }
-    .card-title { font-size: 17px; font-weight: 600; }
+    .card-icon { width: 46px; height: 46px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 3px 10px rgba(244,114,182,0.25); }
+    .card-icon.blue { background: linear-gradient(135deg, #fb7185, #f472b6); }
+    .card-icon.green { background: linear-gradient(135deg, #fb923c, #fbbf24); }
+    .card-icon.orange { background: linear-gradient(135deg, #fb923c, #f97316); }
+    .card-icon.pink { background: linear-gradient(135deg, #f472b6, #ec4899); }
+    .card-icon.purple { background: linear-gradient(135deg, #e879f9, #f472b6); }
+    .card-icon.teal { background: linear-gradient(135deg, #fdba74, #fb923c); }
+    .card-title { font-size: 17px; font-weight: 700; font-family: "M PLUS Rounded 1c", "Nunito", sans-serif; }
     .card-subtitle { font-size: 13px; color: var(--text-secondary); }
     .input-group { margin-bottom: 14px; }
-    .input-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; display: block; }
-    .input-field { width: 100%; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 12px; font-size: 16px; background: var(--bg-primary); color: var(--text-primary); transition: border-color 0.2s, box-shadow 0.2s; }
-    .input-field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+    .input-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+    .input-field { width: 100%; padding: 14px 16px; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); font-size: 16px; background: var(--bg-primary); color: var(--text-primary); transition: border-color 0.2s, box-shadow 0.2s; font-family: inherit; }
+    .input-field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-light); }
     .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .input-row.three { grid-template-columns: 1fr 1fr 1fr; }
-    .segment-control { display: flex; background: var(--bg-tertiary); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
-    .segment-btn { flex: 1; padding: 10px; border: none; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text-primary); cursor: pointer; transition: all 0.2s; }
-    .segment-btn.active { background: var(--bg-secondary); box-shadow: 0 2px 6px rgba(0,0,0,0.1); color: var(--accent); font-weight: 600; }
-    .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-    .btn-primary { background: var(--accent); color: white; }
+    .segment-control { display: flex; background: var(--bg-tertiary); border-radius: 14px; padding: 4px; margin-bottom: 14px; }
+    .segment-btn { flex: 1; padding: 10px; border: none; background: transparent; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--text-primary); cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .segment-btn.active { background: var(--bg-secondary); box-shadow: 0 2px 8px rgba(244,114,182,0.18); color: var(--accent); font-weight: 700; }
+    .btn { width: 100%; padding: 16px; border: none; border-radius: var(--radius-sm); font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .btn-primary { background: var(--accent-gradient); color: white; box-shadow: 0 3px 12px rgba(180,120,140,0.2); }
     .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
     .btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); }
-    .result-box { background: linear-gradient(135deg, var(--accent-light), rgba(6, 182, 212, 0.1)); border-radius: 14px; padding: 18px; margin-top: 16px; }
+    .result-box { background: linear-gradient(135deg, var(--accent-light), rgba(251, 146, 60, 0.1)); border-radius: 18px; padding: 18px; margin-top: 16px; border: 1px solid var(--border-color); }
     .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .result-item { text-align: center; padding: 12px; background: var(--bg-secondary); border-radius: 12px; }
-    .result-value { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .result-item { text-align: center; padding: 12px; background: var(--bg-secondary); border-radius: 14px; }
+    .result-value { font-size: 24px; font-weight: 800; color: var(--accent); font-family: "M PLUS Rounded 1c", "Nunito", sans-serif; }
     .result-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
     .result-item.full { grid-column: span 2; }
     .section-divider { height: 1px; background: var(--border-color); margin: 20px 0; }
-    .formula-note { margin-top: 14px; padding: 10px 14px; background: var(--bg-tertiary); border-radius: 10px; color: var(--text-secondary); }
+    .formula-note { margin-top: 14px; padding: 10px 14px; background: var(--bg-tertiary); border-radius: 14px; color: var(--text-secondary); }
     .formula-note small { display: flex; align-items: center; gap: 8px; font-size: 12px; }
     .conversion-section { margin-bottom: 8px; }
-    .conversion-section > .input-label { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-    .ref-display { background: linear-gradient(135deg, rgba(13, 159, 110, 0.08), rgba(6, 182, 212, 0.08)); border-radius: 12px; padding: 14px; margin-bottom: 8px; }
-    .ref-header { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .conversion-section > .input-label { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .ref-display { background: linear-gradient(135deg, rgba(244, 114, 182, 0.1), rgba(251, 146, 60, 0.1)); border-radius: 14px; padding: 14px; margin-bottom: 8px; }
+    .ref-header { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
     .ref-grid { display: flex; flex-direction: column; gap: 8px; }
-    .ref-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg-secondary); border-radius: 8px; }
+    .ref-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg-secondary); border-radius: 10px; }
     .ref-label { font-size: 13px; color: var(--text-secondary); }
-    .ref-value { font-size: 14px; font-weight: 600; color: var(--accent); }
+    .ref-value { font-size: 14px; font-weight: 700; color: var(--accent); }
     .info-table { margin-bottom: 8px; }
     .info-table-header { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; padding-left: 4px; }
     .data-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--bg-primary); border-radius: 10px; overflow: hidden; }
@@ -236,7 +262,7 @@
     .nutrient-name { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
     .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
     .modal-overlay.active { display: flex; }
-    .modal { background: var(--bg-secondary); border-radius: 20px; padding: 24px; width: 100%; max-width: 400px; max-height: 80vh; overflow-y: auto; }
+    .modal { background: var(--bg-secondary); border-radius: 24px; padding: 24px; width: 100%; max-width: 400px; max-height: 80vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
     .modal-title { font-size: 20px; font-weight: 600; }
     .modal-close { width: 32px; height: 32px; border-radius: 50%; background: var(--bg-tertiary); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); }
@@ -254,7 +280,8 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.6;">v12.22</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.6;">v12.27</span></h1>
+    <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
     <button id="fb-auth-btn" onclick="fbToggleAuth()" style="background:rgba(255,255,255,0.2);border:none;border-radius:16px;padding:4px 10px;font-size:11px;color:#fff;cursor:pointer;display:none;align-items:center;gap:5px;font-family:inherit;">
       <i class="fas fa-user-circle" style="font-size:14px;"></i>
       <span id="fb-auth-label">Sign in</span>
@@ -968,8 +995,8 @@
       </div>
       <div class="input-group">
         <label class="input-label">Select Formula</label>
-        <select class="input-field" id="strength-formula-select" onchange="setPref('pref_strength_formula',this.value);calculateCustomStrength();updateReverseSyncBtn()">
-          <option value="">-- Select Formula --</option>
+        <select class="input-field" id="strength-formula-select" data-mode="cat" data-cat="" onchange="onCalcSelectChange('strength')">
+          <option value="">-- Choose Category --</option>
         </select>
       </div>
       <!-- Extra Scoops method inputs -->
@@ -1041,8 +1068,8 @@
       <div class="input-group">
         <label class="input-label">Select Formula</label>
         <div style="display:flex;gap:6px;align-items:center;">
-          <select class="input-field" id="reverse-formula-select" onchange="setPref('pref_reverse_formula',this.value);calculateReverseNutrition();updateReverseSyncBtn()" style="flex:1;">
-            <option value="">-- Select Formula --</option>
+          <select class="input-field" id="reverse-formula-select" data-mode="cat" data-cat="" onchange="onCalcSelectChange('reverse')" style="flex:1;">
+            <option value="">-- Choose Category --</option>
           </select>
           <button class="supp-add-btn" id="reverse-sync-btn" onclick="syncReverseFromStrength()" style="display:none;white-space:nowrap;padding:8px 10px;font-size:11px;background:var(--accent-light);color:var(--accent);"><i class="fas fa-sync-alt" style="font-size:9px;"></i> Sync</button>
         </div>
@@ -2421,13 +2448,39 @@
       d.textContent = 'JS ERROR line ' + line + ': ' + msg;
       document.body.appendChild(d);
     };
-    // Dark mode
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      document.documentElement.classList.add('dark');
+    // Theme: default lively LIGHT (ignore system dark so app stays bright/cute)
+    // User can still toggle; preference saved in cookie pref_theme = light|dark
+    function applyAppTheme(theme) {
+      var isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.body.classList.toggle('dark-bg', isDark);
+      var icon = document.getElementById('theme-toggle-icon');
+      if (icon) {
+        icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+      }
+      try {
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isDark ? '#9d174d' : '#e891a8');
+      } catch (e) {}
     }
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-      document.documentElement.classList.toggle('dark', e.matches);
-    });
+    function toggleAppTheme() {
+      var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      setPref('pref_theme', next);
+      applyAppTheme(next);
+    }
+    (function initTheme() {
+      var saved = null;
+      try {
+        var name = encodeURIComponent('pref_theme') + '=';
+        var ca = document.cookie.split(';');
+        for (var i = 0; i < ca.length; i++) {
+          var c = ca[i].trim();
+          if (c.indexOf(name) === 0) { saved = decodeURIComponent(c.substring(name.length)); break; }
+        }
+      } catch (e) {}
+      // Default = light (lively). Only use dark if user explicitly chose it.
+      applyAppTheme(saved === 'dark' ? 'dark' : 'light');
+    })();
 
     // ===== Cookie helpers for persisting user preferences =====
     function setPref(key, value) {
@@ -4133,6 +4186,30 @@
       iodine:     { name: 'I',      stored: 'mcg',    alt: '\u00B5mol', factor: 127 }
     };
 
+    // Default display units for nutrients (stored / reference units)
+    const NUTRIENT_UNITS = {
+      kcal: 'kcal', protein: 'g', carbs: 'g', fat: 'g', fibre: 'g', water: 'mL',
+      vitA: 'mcg RE', vitD: 'mcg', vitE: 'mg', vitK: 'mcg', vitC: 'mg',
+      thiamin: 'mg', riboflavin: 'mg', niacin: 'mg', vitB6: 'mg', folate: 'mcg',
+      vitB12: 'mcg', pantoAcid: 'mg', biotin: 'mcg', choline: 'mg',
+      chromium: 'mcg', copper: 'mg', iodine: 'mcg', iron: 'mg', magnesium: 'mg',
+      manganese: 'mg', molybdenum: 'mcg', selenium: 'mcg', zinc: 'mg', chloride: 'mg',
+      na: 'mmol', k: 'mmol', p: 'mmol', ca: 'mg'
+    };
+
+    // Convert a stored-unit reference value for display when output unit is toggled
+    function getDisplayRef(containerId, field, storedRef) {
+      if (storedRef == null || storedRef === '') return null;
+      var rv = Number(storedRef);
+      if (isNaN(rv)) return null;
+      var opt = UNIT_OPTIONS[field];
+      var key = containerId + '-' + field;
+      var isAlt = !!(opt && outputUnitAlt[key]);
+      if (isAlt) rv = rv / opt.factor;
+      var unit = isAlt ? opt.alt : (opt ? opt.stored : (NUTRIENT_UNITS[field] || ''));
+      return { value: rv, unit: unit, isAlt: isAlt };
+    }
+
     // ===== Dietary Reference Intakes for milk comparison =====
     // Values approximate RNI/AI from Chinese DRIs (CNS 2023) and UK COMA RNIs.
     // Units match app fields: vitA mcg RE, vitD mcg, vitC mg, B1/B2/B3/B6 mg, folate mcg,
@@ -5028,9 +5105,20 @@
       calcSuppTotals();
     }
 
-    // Paediatric
+    // Paediatric (+ adult milks available under "Adult: …" categories)
+    var ADULT_CAT_PREFIX = '__adult__:';
+    function isAdultCatKey(cat) {
+      return !!(cat && cat.indexOf(ADULT_CAT_PREFIX) === 0);
+    }
+    function adultCatFromKey(cat) {
+      return isAdultCatKey(cat) ? cat.substring(ADULT_CAT_PREFIX.length) : cat;
+    }
+    function adultCatKey(catName) {
+      return ADULT_CAT_PREFIX + (catName || 'Uncategorized');
+    }
     function buildPedCatListHTML() {
       var html = '<option value="">-- Choose Category --</option>';
+      // Paediatric categories (from formulaDatabase + pedCategories order; includes user's Firebase cats)
       var catsInUse = {};
       formulaDatabase.forEach(function(f) { catsInUse[f.category || 'Uncategorized'] = true; });
       var orderedCats = pedCategories.slice();
@@ -5039,11 +5127,32 @@
         if (!catsInUse[cat]) return;
         html += '<option value="cat:' + cat + '">' + cat + '</option>';
       });
+      // Adult milk categories from suppDB (user's Firebase adult categories preserved)
+      var adultCatsInUse = {};
+      suppDB.forEach(function(s) { adultCatsInUse[s.category || 'Uncategorized'] = true; });
+      var orderedAdult = (typeof suppCategories !== 'undefined' && suppCategories.slice) ? suppCategories.slice() : [];
+      Object.keys(adultCatsInUse).forEach(function(c) { if (orderedAdult.indexOf(c) < 0) orderedAdult.push(c); });
+      orderedAdult.forEach(function(cat) {
+        if (!adultCatsInUse[cat]) return;
+        html += '<option value="cat:' + adultCatKey(cat) + '">Adult: ' + cat + '</option>';
+      });
       return html;
     }
     function buildPedProdListHTML(cat, selectedVal) {
       var html = '<option value="__back__">← Back to categories</option>';
       html += '<option value="">-- Select Product --</option>';
+      if (isAdultCatKey(cat)) {
+        var adultCat = adultCatFromKey(cat);
+        suppDB.forEach(function(s) {
+          var sCat = s.category || 'Uncategorized';
+          if (sCat !== adultCat) return;
+          var key = 's:' + s.id;
+          var sel = (selectedVal === key) ? ' selected' : '';
+          var sachetTag = (s.unitType === 'persachet') ? ' [sachet]' : '';
+          html += '<option value="' + key + '"' + sel + '>' + s.name + sachetTag + '</option>';
+        });
+        return html;
+      }
       formulaDatabase.forEach(function(f) {
         var fCat = f.category || 'Uncategorized';
         if (fCat !== cat) return;
@@ -5090,6 +5199,80 @@
       calcFormulaTotals();
     }
 
+    // Custom Strength + Reverse Calculator cascading dropdowns (paediatric)
+    function calcSelectId(which) {
+      return which === 'reverse' ? 'reverse-formula-select' : 'strength-formula-select';
+    }
+    function showCalcCategories(which) {
+      var sel = document.getElementById(calcSelectId(which));
+      if (!sel) return;
+      sel.setAttribute('data-mode', 'cat');
+      sel.setAttribute('data-cat', '');
+      sel.innerHTML = buildPedCatListHTML();
+    }
+    function showCalcProducts(which, cat, selectedVal) {
+      var sel = document.getElementById(calcSelectId(which));
+      if (!sel) return;
+      sel.setAttribute('data-mode', 'prod');
+      sel.setAttribute('data-cat', cat);
+      sel.innerHTML = buildPedProdListHTML(cat, selectedVal || '');
+    }
+    function onCalcSelectChange(which) {
+      var sel = document.getElementById(calcSelectId(which));
+      if (!sel) return;
+      var mode = sel.getAttribute('data-mode') || 'cat';
+      var val = sel.value;
+      if (mode === 'cat') {
+        if (val && val.indexOf('cat:') === 0) {
+          showCalcProducts(which, val.substring(4));
+        }
+        if (which === 'strength') {
+          setPref('pref_strength_formula', '');
+          calculateCustomStrength();
+        } else {
+          setPref('pref_reverse_formula', '');
+          calculateReverseNutrition();
+        }
+        updateReverseSyncBtn();
+        return;
+      }
+      if (val === '__back__') {
+        showCalcCategories(which);
+        if (which === 'strength') {
+          setPref('pref_strength_formula', '');
+          calculateCustomStrength();
+        } else {
+          setPref('pref_reverse_formula', '');
+          calculateReverseNutrition();
+        }
+        updateReverseSyncBtn();
+        return;
+      }
+      // product selected
+      if (which === 'strength') {
+        setPref('pref_strength_formula', val);
+        calculateCustomStrength();
+      } else {
+        setPref('pref_reverse_formula', val);
+        calculateReverseNutrition();
+      }
+      updateReverseSyncBtn();
+    }
+    function restoreCalcDropdown(which, savedKey) {
+      var sel = document.getElementById(calcSelectId(which));
+      if (!sel) return;
+      if (savedKey && (savedKey.indexOf('f:') === 0 || savedKey.indexOf('s:') === 0)) {
+        var prod = findProductByKey(savedKey);
+        if (prod) {
+          var catName = prod.category || 'Uncategorized';
+          var catKey = (savedKey.indexOf('s:') === 0) ? adultCatKey(catName) : catName;
+          showCalcProducts(which, catKey, savedKey);
+          return;
+        }
+      }
+      showCalcCategories(which);
+    }
+
     function switchMilkType(type) {
       var adultSec = document.getElementById('milk-adult-section');
       var pedSec = document.getElementById('milk-ped-section');
@@ -5133,7 +5316,11 @@
         var fmCat = fmSel.getAttribute('data-cat') || '';
         var fmVal = fmSel.value;
         if (fmMode === 'prod' && fmCat) {
-          if (fmVal && fmVal.indexOf('f:') === 0) {
+          if (fmVal && (fmVal.indexOf('f:') === 0 || fmVal.indexOf('s:') === 0)) {
+            if (fmVal.indexOf('s:') === 0 && !isAdultCatKey(fmCat)) {
+              var ap2 = findProductByKey(fmVal);
+              fmCat = adultCatKey(ap2 && ap2.category ? ap2.category : fmCat);
+            }
             showFmProducts(j, fmCat, fmVal);
           } else {
             showFmProducts(j, fmCat);
@@ -5269,11 +5456,16 @@
       var refMap = getActiveRefMap(cid);
       function withRef(field, valueHtml) {
         if (!refMap || refMap[field] == null) return valueHtml || '';
-        var rv = Number(refMap[field]);
+        // Reference stored in default units; convert when output unit toggle is alt
+        var disp = getDisplayRef(cid, field, refMap[field]);
+        if (!disp) return valueHtml || '';
+        var rv = disp.value;
         var refStr = (Math.abs(rv) >= 10 || rv === 0) ? rv.toFixed(1) : rv.toFixed(2);
-        var intake = totals[field];
+        if (disp.unit) refStr += ' ' + disp.unit;
+        var intake = totals[field]; // always stored unit
         var hasIntake = (hasAny && intake != null && intake !== '');
-        var below = hasIntake && Number(intake) < rv;
+        // Compare in stored units (refMap is stored)
+        var below = hasIntake && Number(intake) < Number(refMap[field]);
         var style = below ? 'color:#ef4444;font-weight:700;' : '';
         var main = (valueHtml != null && valueHtml !== '') ? valueHtml : (hasIntake ? Number(intake).toFixed(1) : '—');
         return '<span style="' + style + '">' + main + '</span><span style="font-size:10px;color:var(--text-secondary);"> / ' + refStr + '</span>';
@@ -5573,7 +5765,12 @@
         var cat = sel.getAttribute('data-cat') || '';
         var curVal = sel.value;
         if (mode === 'prod' && cat) {
-          if (curVal && curVal.indexOf('f:') === 0) {
+          if (curVal && (curVal.indexOf('f:') === 0 || curVal.indexOf('s:') === 0)) {
+            // If current value is adult product but data-cat lost adult prefix, fix it
+            if (curVal.indexOf('s:') === 0 && !isAdultCatKey(cat)) {
+              var ap = findProductByKey(curVal);
+              cat = adultCatKey(ap && ap.category ? ap.category : cat);
+            }
             showFmProducts(i, cat, curVal);
           } else {
             showFmProducts(i, cat);
@@ -5582,22 +5779,18 @@
           showFmCategories(i);
         }
       }
-      // Populate calculator dropdowns (paediatric formulas only, no category filter)
-      // Restore saved selections from cookies
+      // Populate Custom Strength + Reverse dropdowns (category → product)
       var savedStrength = getPref('pref_strength_formula');
       var savedReverse = getPref('pref_reverse_formula');
-      document.getElementById('strength-formula-select').innerHTML = buildPedDropdownHTML(savedStrength);
-      document.getElementById('reverse-formula-select').innerHTML = buildPedDropdownHTML(savedReverse);
-      if (savedStrength) {
-        document.getElementById('strength-formula-select').value = savedStrength;
+      restoreCalcDropdown('strength', savedStrength);
+      restoreCalcDropdown('reverse', savedReverse);
+      if (savedStrength && (savedStrength.indexOf('f:') === 0 || savedStrength.indexOf('s:') === 0)) {
         calculateCustomStrength();
-        updateReverseSyncBtn();
       }
-      if (savedReverse) {
-        document.getElementById('reverse-formula-select').value = savedReverse;
+      if (savedReverse && (savedReverse.indexOf('f:') === 0 || savedReverse.indexOf('s:') === 0)) {
         calculateReverseNutrition();
-        updateReverseSyncBtn();
       }
+      updateReverseSyncBtn();
     }
 
     // === Formula CRUD ===
@@ -5804,11 +5997,16 @@
       var refMap = getActiveRefMap(cid);
       function withRef(field, valueHtml) {
         if (!refMap || refMap[field] == null) return valueHtml || '';
-        var rv = Number(refMap[field]);
+        // Reference stored in default units; convert when output unit toggle is alt
+        var disp = getDisplayRef(cid, field, refMap[field]);
+        if (!disp) return valueHtml || '';
+        var rv = disp.value;
         var refStr = (Math.abs(rv) >= 10 || rv === 0) ? rv.toFixed(1) : rv.toFixed(2);
-        var intake = totals[field];
+        if (disp.unit) refStr += ' ' + disp.unit;
+        var intake = totals[field]; // always stored unit
         var hasIntake = (hasAny && intake != null && intake !== '');
-        var below = hasIntake && Number(intake) < rv;
+        // Compare in stored units (refMap is stored)
+        var below = hasIntake && Number(intake) < Number(refMap[field]);
         var style = below ? 'color:#ef4444;font-weight:700;' : '';
         var main = (valueHtml != null && valueHtml !== '') ? valueHtml : (hasIntake ? Number(intake).toFixed(1) : '—');
         return '<span style="' + style + '">' + main + '</span><span style="font-size:10px;color:var(--text-secondary);"> / ' + refStr + '</span>';
@@ -6442,8 +6640,9 @@
 
     function syncReverseFromStrength() {
       var strVal = document.getElementById('strength-formula-select').value;
-      if (strVal) {
-        document.getElementById('reverse-formula-select').value = strVal;
+      if (strVal && (strVal.indexOf('f:') === 0 || strVal.indexOf('s:') === 0)) {
+        setPref('pref_reverse_formula', strVal);
+        restoreCalcDropdown('reverse', strVal);
         calculateReverseNutrition();
         updateReverseSyncBtn();
       }
