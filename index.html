@@ -334,7 +334,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.32</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.33</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button id="fb-auth-btn" onclick="fbToggleAuth()" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;">
@@ -2687,65 +2687,98 @@
 
     function initFirebase() {
       try {
+        if (typeof firebase === 'undefined') {
+          console.log('Firebase SDK not loaded');
+          var bX = document.getElementById('fb-auth-btn');
+          if (bX) {
+            bX.style.display = 'flex';
+            document.getElementById('fb-auth-label').textContent = 'No SDK';
+            bX.onclick = function() { alert('Firebase SDK failed to load. Check network / CDN.'); };
+          }
+          return;
+        }
         if (!firebaseConfig || firebaseConfig.apiKey === 'YOUR_API_KEY') {
           console.log('Firebase: using local-only mode (no config set)');
           var b0 = document.getElementById('fb-auth-btn');
           if (b0) { b0.style.display = 'flex'; document.getElementById('fb-auth-label').textContent = 'Local'; }
           return;
         }
-        if (typeof firebase !== 'undefined') {
-          try {
-            fbApp = firebase.app();
-          } catch (eInit) {
-            fbApp = firebase.initializeApp(firebaseConfig);
-          }
-          fbDb = firebase.database();
-          fbAuth = firebase.auth();
-          // Always show auth button when Firebase is configured
-          var authBtn = document.getElementById('fb-auth-btn');
-          if (authBtn) authBtn.style.display = 'flex';
-          // Load shared data immediately (public read, no auth required)
-          loadSharedDataPublic();
-          // Listen for auth state changes
-          fbAuth.onAuthStateChanged(function(user) {
-            fbUser = user;
-            fbReady = !!user;
-            var btn = document.getElementById('fb-auth-btn');
-            var label = document.getElementById('fb-auth-label');
-            if (user) {
-              // Signed in — show name or email
-              var displayName = user.displayName || user.email || 'Signed in';
-              label.textContent = displayName.split(' ')[0];
-              btn.style.background = 'rgba(255,255,255,0.3)';
-              document.body.classList.add('signed-in');
-              window.fbUid = user.uid;
-              console.log('Firebase: signed in as ' + user.email + ' (UID: ' + user.uid + ')');
-              // Show UID on long-press of auth button (for Firebase rules setup)
-              btn.title = 'UID: ' + user.uid;
-              btn.setAttribute('data-uid', user.uid);
-              // Now load data
-              fbLoadAllData();
-            } else {
-              label.textContent = 'Sign in';
-              btn.style.background = 'rgba(255,255,255,0.2)';
-              document.body.classList.remove('signed-in');
-              fbReady = false;
-              console.log('Firebase: signed out');
-            }
-            // Re-render stock list to show/hide edit controls
-            renderStockList();
-          });
+        try {
+          fbApp = firebase.app();
+        } catch (eInit) {
+          fbApp = firebase.initializeApp(firebaseConfig);
         }
+        fbDb = firebase.database();
+        fbAuth = firebase.auth();
+
+        // Persist session so auto-login works next visit
+        try {
+          fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function() {});
+        } catch (ePers) {}
+
+        var authBtn = document.getElementById('fb-auth-btn');
+        if (authBtn) authBtn.style.display = 'flex';
+
+        // Complete redirect-based sign-in (required on iOS / in-app browsers)
+        fbAuth.getRedirectResult().then(function(result) {
+          if (result && result.user) {
+            console.log('Firebase: redirect sign-in success for ' + result.user.email);
+          }
+        }).catch(function(e) {
+          console.log('Firebase getRedirectResult: ' + (e && e.message));
+          if (e && e.code && e.code !== 'auth/popup-closed-by-user') {
+            // show mild notice only for real errors
+            console.warn(e);
+          }
+        });
+
+        // Load shared data immediately (public read, no auth required)
+        loadSharedDataPublic();
+
+        // Auto-login + subsequent sign-in state
+        fbAuth.onAuthStateChanged(function(user) {
+          fbUser = user;
+          fbReady = !!user;
+          var btn = document.getElementById('fb-auth-btn');
+          var label = document.getElementById('fb-auth-label');
+          if (!btn || !label) return;
+          if (user) {
+            var displayName = user.displayName || user.email || 'Signed in';
+            label.textContent = displayName.split(' ')[0];
+            btn.style.background = 'rgba(255,255,255,0.3)';
+            document.body.classList.add('signed-in');
+            window.fbUid = user.uid;
+            console.log('Firebase: signed in as ' + user.email + ' (UID: ' + user.uid + ')');
+            btn.title = 'UID: ' + user.uid;
+            btn.setAttribute('data-uid', user.uid);
+            fbLoadAllData();
+          } else {
+            label.textContent = 'Sign in';
+            btn.style.background = 'rgba(255,255,255,0.25)';
+            document.body.classList.remove('signed-in');
+            fbReady = false;
+            console.log('Firebase: signed out / no session');
+          }
+          try { renderStockList(); } catch (eR) {}
+        });
       } catch (e) {
         console.log('Firebase init error: ' + e.message);
+        try { alert('Firebase init error: ' + e.message); } catch (e2) {}
       }
+    }
+
+    function fbIsMobileAuth() {
+      var ua = navigator.userAgent || '';
+      return /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
     }
 
     // Google sign-in / sign-out toggle
     function fbToggleAuth() {
-      if (!fbAuth) return;
+      if (!fbAuth) {
+        alert('Firebase Auth is not ready. Please wait a moment and try again, or check network.');
+        return;
+      }
       if (fbUser) {
-        // Already signed in — show account menu with UID + sign out
         var menu = document.createElement('div');
         menu.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;';
         menu.onclick = function(e) { if (e.target === menu) menu.remove(); };
@@ -2754,23 +2787,56 @@
           '<p style="font-size:11px;color:var(--text-secondary,#666);margin-bottom:4px;">Firebase UID:</p>' +
           '<p style="font-size:11px;font-family:monospace;background:var(--bg-secondary,#f5f5f5);padding:8px;border-radius:6px;word-break:break-all;margin-bottom:14px;user-select:all;">' + fbUser.uid + '</p>' +
           '<div style="display:flex;gap:8px;">' +
-            '<button onclick="navigator.clipboard.writeText(\'' + fbUser.uid + '\');this.textContent=\'Copied!\';setTimeout(()=>{this.textContent=\'Copy UID\'},1000)" style="flex:1;padding:10px;border:1px solid var(--border,#ddd);border-radius:8px;background:var(--bg-secondary,#f5f5f5);color:var(--text-primary,#333);font-size:13px;cursor:pointer;">Copy UID</button>' +
-            '<button onclick="fbAuth.signOut();this.closest(\'div[style*=fixed]\').remove()" style="flex:1;padding:10px;border:none;border-radius:8px;background:#ef4444;color:#fff;font-size:13px;cursor:pointer;">Sign Out</button>' +
+            '<button type="button" id="fb-copy-uid-btn" style="flex:1;padding:10px;border:1px solid var(--border,#ddd);border-radius:8px;background:var(--bg-secondary,#f5f5f5);color:var(--text-primary,#333);font-size:13px;cursor:pointer;">Copy UID</button>' +
+            '<button type="button" id="fb-signout-btn" style="flex:1;padding:10px;border:none;border-radius:8px;background:#ef4444;color:#fff;font-size:13px;cursor:pointer;">Sign Out</button>' +
           '</div>' +
         '</div>';
         document.body.appendChild(menu);
-      } else {
-        // Sign in with Google popup
-        var provider = new firebase.auth.GoogleAuthProvider();
-        fbAuth.signInWithPopup(provider).catch(function(e) {
-          // If popup blocked, try redirect
-          if (e.code === 'auth/popup-blocked' || e.code === 'auth/cancelled-popup-request') {
-            fbAuth.signInWithRedirect(provider);
-          } else {
-            console.log('Firebase sign-in error: ' + e.message);
+        var copyBtn = document.getElementById('fb-copy-uid-btn');
+        var outBtn = document.getElementById('fb-signout-btn');
+        if (copyBtn) copyBtn.onclick = function() {
+          var uid = fbUser && fbUser.uid;
+          if (uid && navigator.clipboard) {
+            navigator.clipboard.writeText(uid).then(function() { copyBtn.textContent = 'Copied!'; });
           }
-        });
+        };
+        if (outBtn) outBtn.onclick = function() {
+          fbAuth.signOut().then(function() { menu.remove(); }).catch(function(e) { alert(e.message); });
+        };
+        return;
       }
+
+      // Sign in
+      var provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      var label = document.getElementById('fb-auth-label');
+      if (label) label.textContent = '…';
+
+      // iOS / mobile: redirect is reliable; popup often fails silently
+      if (fbIsMobileAuth()) {
+        fbAuth.signInWithRedirect(provider).catch(function(e) {
+          if (label) label.textContent = 'Sign in';
+          alert('Sign-in failed: ' + (e && e.message ? e.message : e));
+        });
+        return;
+      }
+
+      fbAuth.signInWithPopup(provider).then(function() {
+        if (label) label.textContent = '…';
+      }).catch(function(e) {
+        console.log('Popup sign-in error: ' + (e && e.message));
+        // Fallback to redirect for blocked popups / COOP issues
+        if (!e || e.code === 'auth/popup-blocked' || e.code === 'auth/cancelled-popup-request' ||
+            e.code === 'auth/popup-closed-by-user' || (e.message && /cross-origin|popup/i.test(e.message))) {
+          fbAuth.signInWithRedirect(provider).catch(function(e2) {
+            if (label) label.textContent = 'Sign in';
+            alert('Sign-in failed: ' + (e2 && e2.message ? e2.message : e2));
+          });
+        } else {
+          if (label) label.textContent = 'Sign in';
+          alert('Sign-in failed: ' + (e && e.message ? e.message : e));
+        }
+      });
     }
 
     // Load all data after sign-in (if Firebase empty, push local data up)
