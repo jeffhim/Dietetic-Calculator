@@ -341,7 +341,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.35</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.36</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-auth-btn" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;">
@@ -5977,7 +5977,88 @@
     // === Ped Milk grid: build results HTML (always visible) ===
         var lastSuppTotals = null;
 
-function buildSuppResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet) {
+
+    // --- Nutrient missing-data helpers ---
+    // Flag only mixed presence: some selected milks have a value (incl. 0), others have no value at all.
+    function buildMissingMap(activeProducts) {
+      var map = {};
+      if (!activeProducts || activeProducts.length === 0) return map;
+      SUPP_FIELDS.forEach(function(field) {
+        var has = [];
+        var missing = [];
+        activeProducts.forEach(function(p) {
+          if (p.fields && p.fields[field]) has.push(p.name || 'Unknown');
+          else missing.push(p.name || 'Unknown');
+        });
+        if (has.length > 0 && missing.length > 0) {
+          map[field] = missing;
+        }
+      });
+      return map;
+    }
+
+    // Fields where NO selected product provides any value
+    function buildNoDataSet(activeProducts) {
+      var set = {};
+      if (!activeProducts || activeProducts.length === 0) return set;
+      SUPP_FIELDS.forEach(function(field) {
+        var any = false;
+        for (var i = 0; i < activeProducts.length; i++) {
+          if (activeProducts[i].fields && activeProducts[i].fields[field]) { any = true; break; }
+        }
+        if (!any) set[field] = true;
+      });
+      return set;
+    }
+
+    function nutrientFlagHTML(field, mm, label) {
+      if (!mm || !mm[field] || !mm[field].length) return '';
+      var labs = label || (typeof SUPP_LABELS !== 'undefined' && SUPP_LABELS[field]) || field;
+      var missingNames = mm[field];
+      var title = labs + ' — no value in: ' + missingNames.join(', ');
+      var safeField = String(field).replace(/'/g, '');
+      var safeLabel = String(labs).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      var safeNames = missingNames.map(function(n) { return String(n); }).join(', ').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return '<span class="nutrient-flag" title="' + title.replace(/"/g, '&quot;') + '" onclick="showNutrientMissingPopup(event,\'' + safeField + '\',\'' + safeLabel + '\',\'' + safeNames + '\')" role="button" aria-label="Missing data">!</span>';
+    }
+
+    function showNutrientMissingPopup(ev, field, label, namesCsv) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      var old = document.getElementById('nutrient-missing-popup');
+      if (old) old.remove();
+      var popup = document.createElement('div');
+      popup.id = 'nutrient-missing-popup';
+      popup.className = 'nutrient-missing-popup';
+      var names = (namesCsv || '').split(', ').filter(Boolean);
+      var lis = names.map(function(n) { return '<li>' + n.replace(/</g, '&lt;') + '</li>'; }).join('');
+      popup.innerHTML =
+        '<button type="button" class="nmp-close" onclick="this.parentNode.remove()" aria-label="Close">&times;</button>' +
+        '<div class="nmp-title"><i class="fas fa-exclamation-circle"></i> ' + String(label || field).replace(/</g, '&lt;') + '</div>' +
+        '<div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">No value provided by:</div>' +
+        '<ul class="nmp-list">' + (lis || '<li>(unknown)</li>') + '</ul>';
+      document.body.appendChild(popup);
+      // Position near click
+      var x = (ev && ev.clientX) ? ev.clientX : 40;
+      var y = (ev && ev.clientY) ? ev.clientY : 80;
+      popup.style.left = Math.min(x, window.innerWidth - 220) + 'px';
+      popup.style.top = Math.min(y + 8, window.innerHeight - 160) + 'px';
+      setTimeout(function() {
+        document.addEventListener('click', function closeNmp(e2) {
+          if (popup && !popup.contains(e2.target)) {
+            popup.remove();
+            document.removeEventListener('click', closeNmp);
+          }
+        });
+      }, 0);
+    }
+
+    window.nutrientFlagHTML = nutrientFlagHTML;
+    window.buildMissingMap = buildMissingMap;
+    window.buildNoDataSet = buildNoDataSet;
+    window.showNutrientMissingPopup = showNutrientMissingPopup;
+
+
+    function buildSuppResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet) {
       var cid = 'supp';
       var mm = missingMap || {};
       var nd = noDataSet || {};
@@ -8425,7 +8506,14 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
         });
       } catch (e) {
         console.log('bootApp error: ' + e.message + ' | Stack: ' + e.stack);
-        try { alert('App init error: ' + e.message); } catch (e2) {}
+        // Non-blocking: show a small toast instead of full-screen alert
+        try {
+          var tEl = document.createElement('div');
+          tEl.textContent = 'Init warning: ' + e.message;
+          tEl.style.cssText = 'position:fixed;left:12px;right:12px;bottom:90px;z-index:100000;background:#333;color:#fff;padding:10px 12px;border-radius:10px;font-size:12px;opacity:0.95;';
+          document.body.appendChild(tEl);
+          setTimeout(function() { tEl.remove(); }, 4000);
+        } catch (e2) {}
       }
     }
 
