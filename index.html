@@ -203,12 +203,59 @@
     .supp-add-btn { height: 28px; padding: 0 10px; border-radius: 8px; border: none; background: var(--accent); color: white; cursor: pointer; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
     .ns-unit-btn { background: var(--bg-secondary); color: var(--text-secondary); }
     .ns-unit-btn.active { background: var(--accent); color: #fff; }
-    .supp-grid-head { display: grid; grid-template-columns: 1fr 36px 50px 12px 36px; gap: 3px; padding: 4px 4px; font-size: 10px; font-weight: 700; text-decoration: underline; }
-    .supp-grid-head span:nth-child(3), .supp-grid-head span:nth-child(5) { text-align: center; }
-    .supp-grid-head span:nth-child(2) { text-align: center; }
-    .supp-grid-row { display: grid; grid-template-columns: 1fr 36px 50px 12px 36px; gap: 3px; padding: 3px 4px; align-items: center; border-bottom: 1px solid var(--border-color); }
-    .supp-sel-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .supp-cat-dd { font-size: 10px; padding: 1px 14px 1px 2px; height: 22px; border-radius: 5px; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-secondary); width: 100%; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238e8e93'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 3px center; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+    .supp-grid-head { display: grid; grid-template-columns: 72px 1fr 34px 46px 12px 34px; gap: 3px; padding: 4px 4px; font-size: 10px; font-weight: 700; text-decoration: underline; }
+    .supp-grid-head span:nth-child(1) { text-align: center; }
+    .supp-grid-head span:nth-child(3), .supp-grid-head span:nth-child(4), .supp-grid-head span:nth-child(6) { text-align: center; }
+    .supp-grid-row { display: grid; grid-template-columns: 72px 1fr 34px 46px 12px 34px; gap: 3px; padding: 3px 4px; align-items: center; border-bottom: 1px solid var(--border-color); }
+    .supp-cat-sel {
+      font-size: 10px; padding: 2px 4px; height: 28px; border-radius: 6px;
+      border: 1px solid var(--border-color); background: var(--bg-tertiary);
+      color: var(--text-primary); width: 100%; font-weight: 600;
+      -webkit-appearance: none; appearance: none;
+    }
+    .supp-prod-btn {
+      font-size: 11px; padding: 2px 18px 2px 6px; height: 28px; border-radius: 6px;
+      border: 1px solid var(--border-color); background: var(--bg-secondary);
+      color: var(--text-primary); width: 100%; text-align: left;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      position: relative;
+    }
+    .supp-prod-btn:disabled { opacity: 0.55; }
+    .supp-prod-btn::after {
+      content: ''; position: absolute; right: 5px; top: 50%; transform: translateY(-40%);
+      width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-secondary);
+    }
+    .prod-picker-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 99990;
+      display: none;
+    }
+    .prod-picker-backdrop.active { display: block; }
+    .prod-picker-sheet {
+      position: fixed; left: 8px; right: 8px; bottom: calc(70px + env(safe-area-inset-bottom));
+      z-index: 99991;
+      max-height: 50vh; background: var(--bg-secondary);
+      border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .prod-picker-sheet.active { display: flex !important; }
+    .prod-picker-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px 8px; border-bottom: 1px solid var(--border-color);
+      font-size: 13px; font-weight: 700;
+    }
+    .prod-picker-head button {
+      border: none; background: var(--bg-tertiary); color: var(--text-primary);
+      border-radius: 14px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .prod-picker-list { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .prod-picker-item {
+      padding: 12px 14px; border-bottom: 1px solid var(--border-color);
+      font-size: 13px; cursor: pointer;
+    }
+    .prod-picker-item:active, .prod-picker-item.selected { background: var(--accent-light); color: var(--accent); }
+    .prod-picker-empty { padding: 20px; text-align: center; color: var(--text-secondary); font-size: 12px; }
     .supp-grid-row select { font-size: 11px; padding: 2px 14px 2px 2px; height: 28px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); width: 100%; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238e8e93'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 3px center; overflow: hidden; text-overflow: ellipsis; }
     .supp-grid-row input[type="number"] { font-size: 13px; padding: 2px 2px; height: 28px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); width: 100%; text-align: center; -moz-appearance: textfield; }
     .supp-grid-row input[type="number"]::-webkit-inner-spin-button, .supp-grid-row input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -280,7 +327,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.6;">v12.28</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.6;">v12.31</span></h1>
     <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
     <button id="fb-auth-btn" onclick="fbToggleAuth()" style="background:rgba(255,255,255,0.2);border:none;border-radius:16px;padding:4px 10px;font-size:11px;color:#fff;cursor:pointer;display:none;align-items:center;gap:5px;font-family:inherit;">
       <i class="fas fa-user-circle" style="font-size:14px;"></i>
@@ -795,14 +842,54 @@
     <!-- Grid card -->
     <div class="card" style="padding: 10px 8px;">
       <div class="supp-grid-head">
-        <span>Product</span><span>Str</span><span>Vol/feed</span><span></span><span>Fd/day</span>
+        <span>Category</span><span>Product</span><span>Str</span><span>Vol</span><span></span><span>Fd</span>
       </div>
-      <div class="supp-grid-row"><select id="supp-sel-1" onchange="onSuppSelectChange(1)" data-mode="cat" data-cat=""></select><input type="number" id="supp-str-1" step="0.1" placeholder="1" oninput="calcSuppTotals()"><input type="number" id="supp-vol-1" oninput="calcSuppTotals()"><span class="supp-x">x</span><input type="number" id="supp-freq-1" value="0" oninput="calcSuppTotals()"></div>
-      <div class="supp-grid-row"><select id="supp-sel-2" onchange="onSuppSelectChange(2)" data-mode="cat" data-cat=""></select><input type="number" id="supp-str-2" step="0.1" placeholder="1" oninput="calcSuppTotals()"><input type="number" id="supp-vol-2" oninput="calcSuppTotals()"><span class="supp-x">x</span><input type="number" id="supp-freq-2" value="0" oninput="calcSuppTotals()"></div>
-      <div class="supp-grid-row"><select id="supp-sel-3" onchange="onSuppSelectChange(3)" data-mode="cat" data-cat=""></select><input type="number" id="supp-str-3" step="0.1" placeholder="1" oninput="calcSuppTotals()"><input type="number" id="supp-vol-3" oninput="calcSuppTotals()"><span class="supp-x">x</span><input type="number" id="supp-freq-3" value="0" oninput="calcSuppTotals()"></div>
-      <div class="supp-grid-row"><select id="supp-sel-4" onchange="onSuppSelectChange(4)" data-mode="cat" data-cat=""></select><input type="number" id="supp-str-4" step="0.1" placeholder="1" oninput="calcSuppTotals()"><input type="number" id="supp-vol-4" oninput="calcSuppTotals()"><span class="supp-x">x</span><input type="number" id="supp-freq-4" value="0" oninput="calcSuppTotals()"></div>
-      <div class="supp-grid-row"><select id="supp-sel-5" onchange="onSuppSelectChange(5)" data-mode="cat" data-cat=""></select><input type="number" id="supp-str-5" step="0.1" placeholder="1" oninput="calcSuppTotals()"><input type="number" id="supp-vol-5" oninput="calcSuppTotals()"><span class="supp-x">x</span><input type="number" id="supp-freq-5" value="0" oninput="calcSuppTotals()"></div>
-      <div class="supp-grid-row water-row"><span>Water</span><span></span><input type="number" id="supp-water-vol" oninput="calcSuppTotals()"><span class="supp-x">x</span><input type="number" id="supp-water-freq" value="0" oninput="calcSuppTotals()"></div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="supp-cat-1" onchange="onSuppCatChange(1)"></select>
+        <button type="button" class="supp-prod-btn" id="supp-prod-btn-1" onclick="openProdPicker('supp',1)" disabled>-- Product --</button>
+        <select id="supp-sel-1" style="display:none" data-mode="prod" data-cat="" onchange="calcSuppTotals()"></select>
+        <input type="number" id="supp-str-1" step="0.1" placeholder="1" oninput="calcSuppTotals()">
+        <input type="number" id="supp-vol-1" oninput="calcSuppTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="supp-freq-1" value="0" oninput="calcSuppTotals()">
+      </div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="supp-cat-2" onchange="onSuppCatChange(2)"></select>
+        <button type="button" class="supp-prod-btn" id="supp-prod-btn-2" onclick="openProdPicker('supp',2)" disabled>-- Product --</button>
+        <select id="supp-sel-2" style="display:none" data-mode="prod" data-cat="" onchange="calcSuppTotals()"></select>
+        <input type="number" id="supp-str-2" step="0.1" placeholder="1" oninput="calcSuppTotals()">
+        <input type="number" id="supp-vol-2" oninput="calcSuppTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="supp-freq-2" value="0" oninput="calcSuppTotals()">
+      </div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="supp-cat-3" onchange="onSuppCatChange(3)"></select>
+        <button type="button" class="supp-prod-btn" id="supp-prod-btn-3" onclick="openProdPicker('supp',3)" disabled>-- Product --</button>
+        <select id="supp-sel-3" style="display:none" data-mode="prod" data-cat="" onchange="calcSuppTotals()"></select>
+        <input type="number" id="supp-str-3" step="0.1" placeholder="1" oninput="calcSuppTotals()">
+        <input type="number" id="supp-vol-3" oninput="calcSuppTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="supp-freq-3" value="0" oninput="calcSuppTotals()">
+      </div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="supp-cat-4" onchange="onSuppCatChange(4)"></select>
+        <button type="button" class="supp-prod-btn" id="supp-prod-btn-4" onclick="openProdPicker('supp',4)" disabled>-- Product --</button>
+        <select id="supp-sel-4" style="display:none" data-mode="prod" data-cat="" onchange="calcSuppTotals()"></select>
+        <input type="number" id="supp-str-4" step="0.1" placeholder="1" oninput="calcSuppTotals()">
+        <input type="number" id="supp-vol-4" oninput="calcSuppTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="supp-freq-4" value="0" oninput="calcSuppTotals()">
+      </div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="supp-cat-5" onchange="onSuppCatChange(5)"></select>
+        <button type="button" class="supp-prod-btn" id="supp-prod-btn-5" onclick="openProdPicker('supp',5)" disabled>-- Product --</button>
+        <select id="supp-sel-5" style="display:none" data-mode="prod" data-cat="" onchange="calcSuppTotals()"></select>
+        <input type="number" id="supp-str-5" step="0.1" placeholder="1" oninput="calcSuppTotals()">
+        <input type="number" id="supp-vol-5" oninput="calcSuppTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="supp-freq-5" value="0" oninput="calcSuppTotals()">
+      </div>
+      <div class="supp-grid-row water-row"><span>Water</span><span></span><span></span><input type="number" id="supp-water-vol" oninput="calcSuppTotals()"><span class="supp-x">x</span><input type="number" id="supp-water-freq" value="0" oninput="calcSuppTotals()"></div>
       <div class="supp-btn-bar">
         <button class="supp-btn-sm secondary" onclick="clearAllSuppRows()"><i class="fas fa-eraser"></i> Clear</button>
       </div>
@@ -903,14 +990,54 @@
     <!-- Compact formula grid -->
     <div class="card" style="padding: 10px 8px;">
       <div class="supp-grid-head">
-        <span>Product</span><span>Str</span><span>Vol/feed</span><span></span><span>Fd/day</span>
+        <span>Category</span><span>Product</span><span>Str</span><span>Vol</span><span></span><span>Fd</span>
       </div>
-      <div class="supp-grid-row"><select id="fm-sel-1" onchange="onFmSelectChange(1)" data-mode="cat" data-cat=""></select><input type="number" id="fm-str-1" step="0.1" placeholder="1" oninput="calcFormulaTotals()"><input type="number" id="fm-vol-1" oninput="calcFormulaTotals()"><span class="supp-x">x</span><input type="number" id="fm-freq-1" value="0" oninput="calcFormulaTotals()"></div>
-      <div class="supp-grid-row"><select id="fm-sel-2" onchange="onFmSelectChange(2)" data-mode="cat" data-cat=""></select><input type="number" id="fm-str-2" step="0.1" placeholder="1" oninput="calcFormulaTotals()"><input type="number" id="fm-vol-2" oninput="calcFormulaTotals()"><span class="supp-x">x</span><input type="number" id="fm-freq-2" value="0" oninput="calcFormulaTotals()"></div>
-      <div class="supp-grid-row"><select id="fm-sel-3" onchange="onFmSelectChange(3)" data-mode="cat" data-cat=""></select><input type="number" id="fm-str-3" step="0.1" placeholder="1" oninput="calcFormulaTotals()"><input type="number" id="fm-vol-3" oninput="calcFormulaTotals()"><span class="supp-x">x</span><input type="number" id="fm-freq-3" value="0" oninput="calcFormulaTotals()"></div>
-      <div class="supp-grid-row"><select id="fm-sel-4" onchange="onFmSelectChange(4)" data-mode="cat" data-cat=""></select><input type="number" id="fm-str-4" step="0.1" placeholder="1" oninput="calcFormulaTotals()"><input type="number" id="fm-vol-4" oninput="calcFormulaTotals()"><span class="supp-x">x</span><input type="number" id="fm-freq-4" value="0" oninput="calcFormulaTotals()"></div>
-      <div class="supp-grid-row"><select id="fm-sel-5" onchange="onFmSelectChange(5)" data-mode="cat" data-cat=""></select><input type="number" id="fm-str-5" step="0.1" placeholder="1" oninput="calcFormulaTotals()"><input type="number" id="fm-vol-5" oninput="calcFormulaTotals()"><span class="supp-x">x</span><input type="number" id="fm-freq-5" value="0" oninput="calcFormulaTotals()"></div>
-      <div class="supp-grid-row water-row"><span>Water</span><span></span><input type="number" id="fm-water-vol" oninput="calcFormulaTotals()"><span class="supp-x">x</span><input type="number" id="fm-water-freq" value="0" oninput="calcFormulaTotals()"></div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="fm-cat-1" onchange="onFmCatChange(1)"></select>
+        <button type="button" class="supp-prod-btn" id="fm-prod-btn-1" onclick="openProdPicker('fm',1)" disabled>-- Product --</button>
+        <select id="fm-sel-1" style="display:none" data-mode="prod" data-cat="" onchange="calcFormulaTotals()"></select>
+        <input type="number" id="fm-str-1" step="0.1" placeholder="1" oninput="calcFormulaTotals()">
+        <input type="number" id="fm-vol-1" oninput="calcFormulaTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="fm-freq-1" value="0" oninput="calcFormulaTotals()">
+      </div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="fm-cat-2" onchange="onFmCatChange(2)"></select>
+        <button type="button" class="supp-prod-btn" id="fm-prod-btn-2" onclick="openProdPicker('fm',2)" disabled>-- Product --</button>
+        <select id="fm-sel-2" style="display:none" data-mode="prod" data-cat="" onchange="calcFormulaTotals()"></select>
+        <input type="number" id="fm-str-2" step="0.1" placeholder="1" oninput="calcFormulaTotals()">
+        <input type="number" id="fm-vol-2" oninput="calcFormulaTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="fm-freq-2" value="0" oninput="calcFormulaTotals()">
+      </div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="fm-cat-3" onchange="onFmCatChange(3)"></select>
+        <button type="button" class="supp-prod-btn" id="fm-prod-btn-3" onclick="openProdPicker('fm',3)" disabled>-- Product --</button>
+        <select id="fm-sel-3" style="display:none" data-mode="prod" data-cat="" onchange="calcFormulaTotals()"></select>
+        <input type="number" id="fm-str-3" step="0.1" placeholder="1" oninput="calcFormulaTotals()">
+        <input type="number" id="fm-vol-3" oninput="calcFormulaTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="fm-freq-3" value="0" oninput="calcFormulaTotals()">
+      </div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="fm-cat-4" onchange="onFmCatChange(4)"></select>
+        <button type="button" class="supp-prod-btn" id="fm-prod-btn-4" onclick="openProdPicker('fm',4)" disabled>-- Product --</button>
+        <select id="fm-sel-4" style="display:none" data-mode="prod" data-cat="" onchange="calcFormulaTotals()"></select>
+        <input type="number" id="fm-str-4" step="0.1" placeholder="1" oninput="calcFormulaTotals()">
+        <input type="number" id="fm-vol-4" oninput="calcFormulaTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="fm-freq-4" value="0" oninput="calcFormulaTotals()">
+      </div>
+      <div class="supp-grid-row">
+        <select class="supp-cat-sel" id="fm-cat-5" onchange="onFmCatChange(5)"></select>
+        <button type="button" class="supp-prod-btn" id="fm-prod-btn-5" onclick="openProdPicker('fm',5)" disabled>-- Product --</button>
+        <select id="fm-sel-5" style="display:none" data-mode="prod" data-cat="" onchange="calcFormulaTotals()"></select>
+        <input type="number" id="fm-str-5" step="0.1" placeholder="1" oninput="calcFormulaTotals()">
+        <input type="number" id="fm-vol-5" oninput="calcFormulaTotals()">
+        <span class="supp-x">x</span>
+        <input type="number" id="fm-freq-5" value="0" oninput="calcFormulaTotals()">
+      </div>
+      <div class="supp-grid-row water-row"><span>Water</span><span></span><span></span><input type="number" id="fm-water-vol" oninput="calcFormulaTotals()"><span class="supp-x">x</span><input type="number" id="fm-water-freq" value="0" oninput="calcFormulaTotals()"></div>
       <div class="supp-btn-bar">
         <button class="supp-btn-sm secondary" onclick="clearAllFormulaRows()"><i class="fas fa-eraser"></i> Clear</button>
       </div>
@@ -995,9 +1122,12 @@
       </div>
       <div class="input-group">
         <label class="input-label">Select Formula</label>
-        <select class="input-field" id="strength-formula-select" data-mode="cat" data-cat="" onchange="onCalcSelectChange('strength')">
-          <option value="">-- Choose Category --</option>
-        </select>
+        <div class="supp-sel-wrap">
+          <button type="button" class="cat-back-btn" id="strength-back-btn" onclick="backToCalcCats('strength')" title="Back to categories" style="height:42px;flex:0 0 36px;width:36px;font-size:14px;">←</button>
+          <select class="input-field" id="strength-formula-select" data-mode="cat" data-cat="" onchange="onCalcSelectChange('strength')" style="flex:1;">
+            <option value="">-- Choose Category --</option>
+          </select>
+        </div>
       </div>
       <!-- Extra Scoops method inputs -->
       <div id="str-scoops-inputs">
@@ -1068,9 +1198,12 @@
       <div class="input-group">
         <label class="input-label">Select Formula</label>
         <div style="display:flex;gap:6px;align-items:center;">
-          <select class="input-field" id="reverse-formula-select" data-mode="cat" data-cat="" onchange="onCalcSelectChange('reverse')" style="flex:1;">
-            <option value="">-- Choose Category --</option>
-          </select>
+          <div class="supp-sel-wrap" style="flex:1;">
+            <button type="button" class="cat-back-btn" id="reverse-back-btn" onclick="backToCalcCats('reverse')" title="Back to categories" style="height:42px;flex:0 0 36px;width:36px;font-size:14px;">←</button>
+            <select class="input-field" id="reverse-formula-select" data-mode="cat" data-cat="" onchange="onCalcSelectChange('reverse')" style="flex:1;">
+              <option value="">-- Choose Category --</option>
+            </select>
+          </div>
           <button class="supp-add-btn" id="reverse-sync-btn" onclick="syncReverseFromStrength()" style="display:none;white-space:nowrap;padding:8px 10px;font-size:11px;background:var(--accent-light);color:var(--accent);"><i class="fas fa-sync-alt" style="font-size:9px;"></i> Sync</button>
         </div>
       </div>
@@ -5088,70 +5221,7 @@
       return html;
     }
 
-    // ===== Two-step single dropdown: Category → Product =====
-    // Adult
-    function buildAdultCatListHTML() {
-      var html = '<option value="">-- Choose Category --</option>';
-      var catsInUse = {};
-      suppDB.forEach(function(s) { catsInUse[s.category || 'Uncategorized'] = true; });
-      var orderedCats = suppCategories.slice();
-      Object.keys(catsInUse).forEach(function(c) { if (orderedCats.indexOf(c) < 0) orderedCats.push(c); });
-      orderedCats.forEach(function(cat) {
-        if (!catsInUse[cat]) return;
-        html += '<option value="cat:' + cat + '">' + cat + '</option>';
-      });
-      return html;
-    }
-    function buildAdultProdListHTML(cat, selectedVal) {
-      var html = '<option value="__back__">← Back to categories</option>';
-      html += '<option value="">-- Select Product --</option>';
-      suppDB.forEach(function(s) {
-        var sCat = s.category || 'Uncategorized';
-        if (sCat !== cat) return;
-        var key = 's:' + s.id;
-        var sel = (selectedVal === key) ? ' selected' : '';
-        var sachetTag = (s.unitType === 'persachet') ? ' [sachet]' : '';
-        html += '<option value="' + key + '"' + sel + '>' + s.name + sachetTag + '</option>';
-      });
-      return html;
-    }
-    function showSuppCategories(row) {
-      var sel = document.getElementById('supp-sel-' + row);
-      if (!sel) return;
-      sel.setAttribute('data-mode', 'cat');
-      sel.setAttribute('data-cat', '');
-      sel.innerHTML = buildAdultCatListHTML();
-    }
-    function showSuppProducts(row, cat, selectedVal) {
-      var sel = document.getElementById('supp-sel-' + row);
-      if (!sel) return;
-      sel.setAttribute('data-mode', 'prod');
-      sel.setAttribute('data-cat', cat);
-      sel.innerHTML = buildAdultProdListHTML(cat, selectedVal || '');
-    }
-    function onSuppSelectChange(row) {
-      var sel = document.getElementById('supp-sel-' + row);
-      if (!sel) return;
-      var mode = sel.getAttribute('data-mode') || 'cat';
-      var val = sel.value;
-      if (mode === 'cat') {
-        if (val && val.indexOf('cat:') === 0) {
-          var cat = val.substring(4);
-          showSuppProducts(row, cat);
-        }
-        calcSuppTotals();
-        return;
-      }
-      // mode === 'prod'
-      if (val === '__back__') {
-        showSuppCategories(row);
-        calcSuppTotals();
-        return;
-      }
-      calcSuppTotals();
-    }
-
-    // Paediatric (+ adult milks available under "Adult: …" categories)
+    // ===== Two-column Category | Product (like NTWC layout) =====
     var ADULT_CAT_PREFIX = '__adult__:';
     function isAdultCatKey(cat) {
       return !!(cat && cat.indexOf(ADULT_CAT_PREFIX) === 0);
@@ -5162,92 +5232,301 @@
     function adultCatKey(catName) {
       return ADULT_CAT_PREFIX + (catName || 'Uncategorized');
     }
-    function buildPedCatListHTML() {
-      var html = '<option value="">-- Choose Category --</option>';
-      // Paediatric categories (from formulaDatabase + pedCategories order; includes user's Firebase cats)
+
+    // ===== Two-column Category | Product (like NTWC layout) =====
+    // Left: category select. Right: product button → auto-opens product sheet.
+
+    function buildAdultCatOptionsHTML(selectedCat) {
+      var html = '<option value="">Category</option>';
       var catsInUse = {};
-      formulaDatabase.forEach(function(f) { catsInUse[f.category || 'Uncategorized'] = true; });
-      var orderedCats = pedCategories.slice();
+      suppDB.forEach(function(s) { catsInUse[s.category || 'Uncategorized'] = true; });
+      var orderedCats = (suppCategories || []).slice();
       Object.keys(catsInUse).forEach(function(c) { if (orderedCats.indexOf(c) < 0) orderedCats.push(c); });
       orderedCats.forEach(function(cat) {
         if (!catsInUse[cat]) return;
-        html += '<option value="cat:' + cat + '">' + cat + '</option>';
-      });
-      // Adult milk categories from suppDB (user's Firebase adult categories preserved)
-      var adultCatsInUse = {};
-      suppDB.forEach(function(s) { adultCatsInUse[s.category || 'Uncategorized'] = true; });
-      var orderedAdult = (typeof suppCategories !== 'undefined' && suppCategories.slice) ? suppCategories.slice() : [];
-      Object.keys(adultCatsInUse).forEach(function(c) { if (orderedAdult.indexOf(c) < 0) orderedAdult.push(c); });
-      orderedAdult.forEach(function(cat) {
-        if (!adultCatsInUse[cat]) return;
-        html += '<option value="cat:' + adultCatKey(cat) + '">Adult: ' + cat + '</option>';
+        var sel = (selectedCat === cat) ? ' selected' : '';
+        html += '<option value="' + cat.replace(/"/g, '&quot;') + '"' + sel + '>' + cat + '</option>';
       });
       return html;
     }
-    function buildPedProdListHTML(cat, selectedVal) {
-      var html = '<option value="__back__">← Back to categories</option>';
-      html += '<option value="">-- Select Product --</option>';
+
+    function buildPedCatOptionsHTML(selectedCat) {
+      var html = '<option value="">Category</option>';
+      var catsInUse = {};
+      formulaDatabase.forEach(function(f) { catsInUse[f.category || 'Uncategorized'] = true; });
+      var orderedCats = (pedCategories || []).slice();
+      Object.keys(catsInUse).forEach(function(c) { if (orderedCats.indexOf(c) < 0) orderedCats.push(c); });
+      orderedCats.forEach(function(cat) {
+        if (!catsInUse[cat]) return;
+        var sel = (selectedCat === cat) ? ' selected' : '';
+        html += '<option value="' + cat.replace(/"/g, '&quot;') + '"' + sel + '>' + cat + '</option>';
+      });
+      // Adult categories in ped list
+      var adultCatsInUse = {};
+      suppDB.forEach(function(s) { adultCatsInUse[s.category || 'Uncategorized'] = true; });
+      var orderedAdult = (suppCategories || []).slice();
+      Object.keys(adultCatsInUse).forEach(function(c) { if (orderedAdult.indexOf(c) < 0) orderedAdult.push(c); });
+      orderedAdult.forEach(function(cat) {
+        if (!adultCatsInUse[cat]) return;
+        var key = adultCatKey(cat);
+        var sel = (selectedCat === key) ? ' selected' : '';
+        html += '<option value="' + key.replace(/"/g, '&quot;') + '"' + sel + '>Adult: ' + cat + '</option>';
+      });
+      return html;
+    }
+
+    function listProductsForCat(kind, cat) {
+      // returns [{key, label}]
+      var items = [];
+      if (!cat) return items;
+      if (kind === 'supp') {
+        suppDB.forEach(function(s) {
+          var sCat = s.category || 'Uncategorized';
+          if (sCat !== cat) return;
+          var tag = (s.unitType === 'persachet') ? ' [sachet]' : '';
+          items.push({ key: 's:' + s.id, label: s.name + tag });
+        });
+        return items;
+      }
+      // fm (ped) — may include adult cats via __adult__:
       if (isAdultCatKey(cat)) {
         var adultCat = adultCatFromKey(cat);
         suppDB.forEach(function(s) {
           var sCat = s.category || 'Uncategorized';
           if (sCat !== adultCat) return;
-          var key = 's:' + s.id;
-          var sel = (selectedVal === key) ? ' selected' : '';
-          var sachetTag = (s.unitType === 'persachet') ? ' [sachet]' : '';
-          html += '<option value="' + key + '"' + sel + '>' + s.name + sachetTag + '</option>';
+          var tag = (s.unitType === 'persachet') ? ' [sachet]' : '';
+          items.push({ key: 's:' + s.id, label: s.name + tag });
         });
-        return html;
+        return items;
       }
       formulaDatabase.forEach(function(f) {
         var fCat = f.category || 'Uncategorized';
         if (fCat !== cat) return;
-        var key = 'f:' + f.id;
-        var sel = (selectedVal === key) ? ' selected' : '';
         var displayName = f.nameCN ? f.name + ' (' + f.nameCN + ')' : f.name;
-        html += '<option value="' + key + '"' + sel + '>' + displayName + '</option>';
+        items.push({ key: 'f:' + f.id, label: displayName });
+      });
+      return items;
+    }
+
+    function setProdBtnLabel(kind, row, text, enabled) {
+      var btn = document.getElementById(kind === 'supp' ? ('supp-prod-btn-' + row) : ('fm-prod-btn-' + row));
+      if (!btn) return;
+      btn.textContent = text || '-- Product --';
+      btn.disabled = !enabled;
+    }
+
+    function setHiddenProdValue(kind, row, key, cat) {
+      var sel = document.getElementById(kind === 'supp' ? ('supp-sel-' + row) : ('fm-sel-' + row));
+      if (!sel) return;
+      sel.innerHTML = key ? ('<option value="' + key + '" selected></option>') : '<option value=""></option>';
+      sel.value = key || '';
+      sel.setAttribute('data-mode', 'prod');
+      sel.setAttribute('data-cat', cat || '');
+    }
+
+    function getRowCat(kind, row) {
+      var el = document.getElementById(kind === 'supp' ? ('supp-cat-' + row) : ('fm-cat-' + row));
+      return el ? el.value : '';
+    }
+
+    function onSuppCatChange(row) {
+      var cat = getRowCat('supp', row);
+      setHiddenProdValue('supp', row, '', cat);
+      setProdBtnLabel('supp', row, '-- Product --', !!cat);
+      // Open product sheet first (before calc), after select UI closes on mobile
+      if (cat) {
+        setTimeout(function() { openProdPicker('supp', row); }, 100);
+      }
+      try { calcSuppTotals(); } catch (e) { console.log('calcSuppTotals', e); }
+    }
+
+    function onFmCatChange(row) {
+      var cat = getRowCat('fm', row);
+      setHiddenProdValue('fm', row, '', cat);
+      setProdBtnLabel('fm', row, '-- Product --', !!cat);
+      if (cat) {
+        setTimeout(function() { openProdPicker('fm', row); }, 100);
+      }
+      try { calcFormulaTotals(); } catch (e) { console.log('calcFormulaTotals', e); }
+    }
+
+    var _prodPickerCtx = null; // {kind, row}
+
+    function ensureProdPickerDOM() {
+      var b = document.getElementById('prod-picker-backdrop');
+      var s = document.getElementById('prod-picker-sheet');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'prod-picker-backdrop';
+        b.className = 'prod-picker-backdrop';
+        b.onclick = function() { closeProdPicker(); };
+        document.body.appendChild(b);
+      }
+      if (!s) {
+        s = document.createElement('div');
+        s.id = 'prod-picker-sheet';
+        s.className = 'prod-picker-sheet';
+        s.innerHTML = '<div class="prod-picker-head"><span id="prod-picker-title">Select product</span><button type="button" onclick="closeProdPicker()">Close</button></div><div class="prod-picker-list" id="prod-picker-list"></div>';
+        document.body.appendChild(s);
+      }
+      return { backdrop: b, sheet: s, list: document.getElementById('prod-picker-list'), title: document.getElementById('prod-picker-title') };
+    }
+
+    function openProdPicker(kind, row) {
+      try {
+        var cat = getRowCat(kind, row);
+        if (!cat) {
+          console.log('openProdPicker: no category');
+          return;
+        }
+        var items = listProductsForCat(kind, cat);
+        var dom = ensureProdPickerDOM();
+        var list = dom.list;
+        var title = dom.title;
+        var sel = document.getElementById(kind === 'supp' ? ('supp-sel-' + row) : ('fm-sel-' + row));
+        var cur = sel ? sel.value : '';
+        if (title) {
+          var catLabel = cat;
+          if (typeof isAdultCatKey === 'function' && isAdultCatKey(cat)) {
+            catLabel = 'Adult: ' + adultCatFromKey(cat);
+          }
+          title.textContent = catLabel + ' (' + items.length + ')';
+        }
+        if (!list) return;
+        if (!items.length) {
+          list.innerHTML = '<div class="prod-picker-empty">No products in this category</div>';
+        } else {
+          var html = '';
+          items.forEach(function(it) {
+            var cls = (it.key === cur) ? 'prod-picker-item selected' : 'prod-picker-item';
+            // escape HTML in labels minimally
+            var lab = String(it.label).replace(/</g, '&lt;');
+            html += '<div class="' + cls + '" data-key="' + it.key + '">' + lab + '</div>';
+          });
+          list.innerHTML = html;
+          list.querySelectorAll('.prod-picker-item').forEach(function(el) {
+            el.onclick = function() {
+              pickProduct(kind, row, el.getAttribute('data-key'), el.textContent);
+            };
+          });
+        }
+        _prodPickerCtx = { kind: kind, row: row };
+        dom.backdrop.classList.add('active');
+        dom.sheet.classList.add('active');
+        // Force visible in case CSS specificity fails
+        dom.backdrop.style.display = 'block';
+        dom.sheet.style.display = 'flex';
+      } catch (err) {
+        console.log('openProdPicker error: ' + err.message);
+        alert('Product list error: ' + err.message);
+      }
+    }
+
+    function closeProdPicker() {
+      var b = document.getElementById('prod-picker-backdrop');
+      var s = document.getElementById('prod-picker-sheet');
+      if (b) { b.classList.remove('active'); b.style.display = 'none'; }
+      if (s) { s.classList.remove('active'); s.style.display = 'none'; }
+      _prodPickerCtx = null;
+    }
+
+    function pickProduct(kind, row, key, label) {
+      var cat = getRowCat(kind, row);
+      setHiddenProdValue(kind, row, key, cat);
+      setProdBtnLabel(kind, row, label || key, true);
+      closeProdPicker();
+      try {
+        if (kind === 'supp') calcSuppTotals();
+        else calcFormulaTotals();
+      } catch (e) { console.log(e); }
+    }
+
+    // Keep old function names as thin wrappers so other code does not break
+    function buildAdultCatListHTML() { return buildAdultCatOptionsHTML(''); }
+    function buildPedCatListHTML() {
+      // For strength/reverse cascade: values prefixed with cat:
+      var html = '<option value="">-- Choose Category --</option>';
+      var tmp = document.createElement('select');
+      tmp.innerHTML = buildPedCatOptionsHTML('');
+      Array.prototype.forEach.call(tmp.options, function(opt) {
+        if (!opt.value) return;
+        html += '<option value="cat:' + opt.value + '">' + opt.textContent + '</option>';
       });
       return html;
     }
+    function buildAdultProdListHTML(cat, selectedVal) {
+      var html = '<option value="">-- Select Product --</option>';
+      listProductsForCat('supp', cat).forEach(function(it) {
+        var sel = (selectedVal === it.key) ? ' selected' : '';
+        html += '<option value="' + it.key + '"' + sel + '>' + it.label + '</option>';
+      });
+      return html;
+    }
+    function buildPedProdListHTML(cat, selectedVal) {
+      var html = '<option value="">-- Select Product --</option>';
+      html += '<option value="__back__">← Back to categories</option>';
+      listProductsForCat('fm', cat).forEach(function(it) {
+        var sel = (selectedVal === it.key) ? ' selected' : '';
+        html += '<option value="' + it.key + '"' + sel + '>' + it.label + '</option>';
+      });
+      return html;
+    }
+    function showSuppCategories(row) {
+      var catEl = document.getElementById('supp-cat-' + row);
+      if (catEl) catEl.innerHTML = buildAdultCatOptionsHTML('');
+      setHiddenProdValue('supp', row, '', '');
+      setProdBtnLabel('supp', row, '-- Product --', false);
+    }
+    function showSuppProducts(row, cat, selectedVal) {
+      var catEl = document.getElementById('supp-cat-' + row);
+      if (catEl) {
+        catEl.innerHTML = buildAdultCatOptionsHTML(cat);
+        catEl.value = cat || '';
+      }
+      var label = '-- Product --';
+      if (selectedVal) {
+        var items = listProductsForCat('supp', cat);
+        var found = items.find(function(it) { return it.key === selectedVal; });
+        if (found) label = found.label;
+      }
+      setHiddenProdValue('supp', row, selectedVal || '', cat || '');
+      setProdBtnLabel('supp', row, label, !!cat);
+    }
     function showFmCategories(row) {
-      var sel = document.getElementById('fm-sel-' + row);
-      if (!sel) return;
-      sel.setAttribute('data-mode', 'cat');
-      sel.setAttribute('data-cat', '');
-      sel.innerHTML = buildPedCatListHTML();
+      var catEl = document.getElementById('fm-cat-' + row);
+      if (catEl) catEl.innerHTML = buildPedCatOptionsHTML('');
+      setHiddenProdValue('fm', row, '', '');
+      setProdBtnLabel('fm', row, '-- Product --', false);
     }
     function showFmProducts(row, cat, selectedVal) {
-      var sel = document.getElementById('fm-sel-' + row);
-      if (!sel) return;
-      sel.setAttribute('data-mode', 'prod');
-      sel.setAttribute('data-cat', cat);
-      sel.innerHTML = buildPedProdListHTML(cat, selectedVal || '');
-    }
-    function onFmSelectChange(row) {
-      var sel = document.getElementById('fm-sel-' + row);
-      if (!sel) return;
-      var mode = sel.getAttribute('data-mode') || 'cat';
-      var val = sel.value;
-      if (mode === 'cat') {
-        if (val && val.indexOf('cat:') === 0) {
-          var cat = val.substring(4);
-          showFmProducts(row, cat);
-        }
-        calcFormulaTotals();
-        return;
+      var catEl = document.getElementById('fm-cat-' + row);
+      if (catEl) {
+        catEl.innerHTML = buildPedCatOptionsHTML(cat);
+        catEl.value = cat || '';
       }
-      // mode === 'prod'
-      if (val === '__back__') {
-        showFmCategories(row);
-        calcFormulaTotals();
-        return;
+      var label = '-- Product --';
+      if (selectedVal) {
+        var items = listProductsForCat('fm', cat);
+        var found = items.find(function(it) { return it.key === selectedVal; });
+        if (found) label = found.label;
       }
-      calcFormulaTotals();
+      setHiddenProdValue('fm', row, selectedVal || '', cat || '');
+      setProdBtnLabel('fm', row, label, !!cat);
     }
+    function onSuppSelectChange(row) { calcSuppTotals(); }
+    function onFmSelectChange(row) { calcFormulaTotals(); }
+    function backToSuppCats(row) { showSuppCategories(row); calcSuppTotals(); }
 
-    // Custom Strength + Reverse Calculator cascading dropdowns (paediatric)
+    function backToFmCats(row) { showFmCategories(row); calcFormulaTotals(); }
+
+    // Strength / Reverse calculator: category → product (native select cascade)
     function calcSelectId(which) {
       return which === 'reverse' ? 'reverse-formula-select' : 'strength-formula-select';
+    }
+    function setCatBackVisible(btnId, visible) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.style.display = visible ? 'flex' : 'none';
     }
     function showCalcCategories(which) {
       var sel = document.getElementById(calcSelectId(which));
@@ -5255,6 +5534,8 @@
       sel.setAttribute('data-mode', 'cat');
       sel.setAttribute('data-cat', '');
       sel.innerHTML = buildPedCatListHTML();
+      sel.value = '';
+      setCatBackVisible(which === 'reverse' ? 'reverse-back-btn' : 'strength-back-btn', false);
     }
     function showCalcProducts(which, cat, selectedVal) {
       var sel = document.getElementById(calcSelectId(which));
@@ -5262,6 +5543,9 @@
       sel.setAttribute('data-mode', 'prod');
       sel.setAttribute('data-cat', cat);
       sel.innerHTML = buildPedProdListHTML(cat, selectedVal || '');
+      if (selectedVal) sel.value = selectedVal;
+      else sel.value = '';
+      setCatBackVisible(which === 'reverse' ? 'reverse-back-btn' : 'strength-back-btn', true);
     }
     function onCalcSelectChange(which) {
       var sel = document.getElementById(calcSelectId(which));
@@ -5272,36 +5556,26 @@
         if (val && val.indexOf('cat:') === 0) {
           showCalcProducts(which, val.substring(4));
         }
-        if (which === 'strength') {
-          setPref('pref_strength_formula', '');
-          calculateCustomStrength();
-        } else {
-          setPref('pref_reverse_formula', '');
-          calculateReverseNutrition();
-        }
+        if (which === 'strength') { setPref('pref_strength_formula', ''); calculateCustomStrength(); }
+        else { setPref('pref_reverse_formula', ''); calculateReverseNutrition(); }
         updateReverseSyncBtn();
         return;
       }
       if (val === '__back__') {
         showCalcCategories(which);
-        if (which === 'strength') {
-          setPref('pref_strength_formula', '');
-          calculateCustomStrength();
-        } else {
-          setPref('pref_reverse_formula', '');
-          calculateReverseNutrition();
-        }
+        if (which === 'strength') { setPref('pref_strength_formula', ''); calculateCustomStrength(); }
+        else { setPref('pref_reverse_formula', ''); calculateReverseNutrition(); }
         updateReverseSyncBtn();
         return;
       }
-      // product selected
-      if (which === 'strength') {
-        setPref('pref_strength_formula', val);
-        calculateCustomStrength();
-      } else {
-        setPref('pref_reverse_formula', val);
-        calculateReverseNutrition();
-      }
+      if (which === 'strength') { setPref('pref_strength_formula', val); calculateCustomStrength(); }
+      else { setPref('pref_reverse_formula', val); calculateReverseNutrition(); }
+      updateReverseSyncBtn();
+    }
+    function backToCalcCats(which) {
+      showCalcCategories(which);
+      if (which === 'strength') { setPref('pref_strength_formula', ''); calculateCustomStrength(); }
+      else { setPref('pref_reverse_formula', ''); calculateReverseNutrition(); }
       updateReverseSyncBtn();
     }
     function restoreCalcDropdown(which, savedKey) {
@@ -5318,6 +5592,7 @@
       }
       showCalcCategories(which);
     }
+
 
     function switchMilkType(type) {
       var adultSec = document.getElementById('milk-adult-section');
@@ -5340,489 +5615,34 @@
       for (var i = 1; i <= 5; i++) {
         var sel = document.getElementById('supp-sel-' + i);
         if (!sel) continue;
-        var mode = sel.getAttribute('data-mode') || 'cat';
         var cat = sel.getAttribute('data-cat') || '';
         var curVal = sel.value;
-        if (mode === 'prod' && cat) {
-          // Keep product mode if a real product is selected
-          if (curVal && curVal.indexOf('s:') === 0) {
-            showSuppProducts(i, cat, curVal);
-          } else {
-            showSuppProducts(i, cat);
-          }
+        if (curVal && curVal.indexOf('s:') === 0) {
+          var prod = findProductByKey(curVal);
+          var useCat = cat || (prod && prod.category) || '';
+          showSuppProducts(i, useCat, curVal);
+        } else if (cat) {
+          showSuppProducts(i, cat, '');
         } else {
           showSuppCategories(i);
         }
       }
-      // Also refresh paediatric rows
       for (var j = 1; j <= 5; j++) {
         var fmSel = document.getElementById('fm-sel-' + j);
         if (!fmSel) continue;
-        var fmMode = fmSel.getAttribute('data-mode') || 'cat';
         var fmCat = fmSel.getAttribute('data-cat') || '';
         var fmVal = fmSel.value;
-        if (fmMode === 'prod' && fmCat) {
-          if (fmVal && (fmVal.indexOf('f:') === 0 || fmVal.indexOf('s:') === 0)) {
-            if (fmVal.indexOf('s:') === 0 && !isAdultCatKey(fmCat)) {
-              var ap2 = findProductByKey(fmVal);
-              fmCat = adultCatKey(ap2 && ap2.category ? ap2.category : fmCat);
-            }
-            showFmProducts(j, fmCat, fmVal);
-          } else {
-            showFmProducts(j, fmCat);
+        if (fmVal && (fmVal.indexOf('f:') === 0 || fmVal.indexOf('s:') === 0)) {
+          var fp = findProductByKey(fmVal);
+          var useFmCat = fmCat;
+          if (!useFmCat && fp) {
+            useFmCat = (fmVal.indexOf('s:') === 0) ? adultCatKey(fp.category || 'Uncategorized') : (fp.category || '');
           }
+          showFmProducts(j, useFmCat, fmVal);
+        } else if (fmCat) {
+          showFmProducts(j, fmCat, '');
         } else {
           showFmCategories(j);
-        }
-      }
-    }
-
-    // === Fixed row helpers ===
-    function clearAllSuppRows() {
-      for (var i = 1; i <= 5; i++) {
-        var sel = document.getElementById('supp-sel-' + i);
-        var str = document.getElementById('supp-str-' + i);
-        var vol = document.getElementById('supp-vol-' + i);
-        var freq = document.getElementById('supp-freq-' + i);
-        if (sel) showSuppCategories(i);
-        if (str) str.value = '';
-        if (vol) vol.value = '';
-        if (freq) freq.value = '0';
-      }
-      var wv = document.getElementById('supp-water-vol');
-      var wf = document.getElementById('supp-water-freq');
-      if (wv) wv.value = '';
-      if (wf) wf.value = '0';
-      var bwEl = document.getElementById('supp-bw');
-      if (bwEl) bwEl.value = '';
-      // Show blank results table
-      var emptyTotals = {};
-      SUPP_FIELDS.forEach(function(f) { emptyTotals[f] = 0; });
-      document.getElementById('supp-results-container').innerHTML = buildSuppResultsHTML(emptyTotals, 0, 0, false);
-    }
-
-    // === Missing nutrient tracking ===
-    // Build a map: field -> [product names missing that field]
-    // Only flags fields where at least one product HAS data and at least one is missing
-    function buildMissingMap(activeProducts) {
-      var map = {};
-      if (activeProducts.length < 1) return map;
-      SUPP_FIELDS.forEach(function(field) {
-        var hasData = [];
-        var missingData = [];
-        activeProducts.forEach(function(p) {
-          if (p.fields[field]) { hasData.push(p.name); }
-          else { missingData.push(p.name); }
-        });
-        if (hasData.length > 0 && missingData.length > 0) {
-          map[field] = missingData;
-        }
-      });
-      return map;
-    }
-
-    // Build a set of fields where NO active product has data (all missing)
-    // These fields should display blank instead of 0
-    function buildNoDataSet(activeProducts) {
-      var noData = {};
-      if (activeProducts.length < 1) return noData;
-      SUPP_FIELDS.forEach(function(field) {
-        var anyHas = false;
-        for (var i = 0; i < activeProducts.length; i++) {
-          if (activeProducts[i].fields[field]) { anyHas = true; break; }
-        }
-        if (!anyHas) noData[field] = true;
-      });
-      return noData;
-    }
-
-    // Generate flag icon HTML for a nutrient field if it has missing data
-    function nutrientFlagHTML(field, missingMap, label) {
-      if (!missingMap || !missingMap[field]) return '';
-      var names = missingMap[field];
-      var escapedLabel = (label || SUPP_LABELS[field] || field).replace(/'/g, "\\'").replace(/"/g, '&quot;');
-      var escapedNames = names.map(function(n) { return n.replace(/'/g, "\\'").replace(/"/g, '&quot;'); }).join('|||');
-      return ' <span class="nutrient-flag" onclick="showNutrientMissingPopup(event,\'' + escapedLabel + '\',\'' + escapedNames + '\')" title="Some products missing this nutrient">!</span>';
-    }
-
-    // Show popup for missing nutrient info
-    function showNutrientMissingPopup(evt, label, namesStr) {
-      // Remove any existing popup
-      closeNutrientMissingPopup();
-      var names = namesStr.split('|||');
-      var popup = document.createElement('div');
-      popup.className = 'nutrient-missing-popup';
-      popup.id = 'nutrient-missing-popup';
-      var listItems = names.map(function(n) { return '<li>' + n + '</li>'; }).join('');
-      popup.innerHTML = '<button class="nmp-close" onclick="closeNutrientMissingPopup()">&times;</button>' +
-        '<div class="nmp-title"><i class="fas fa-exclamation-triangle"></i> Incomplete Data</div>' +
-        '<div style="margin-bottom:6px;color:var(--text-secondary);"><strong>' + label + '</strong> is missing from:</div>' +
-        '<ul class="nmp-list">' + listItems + '</ul>';
-      document.body.appendChild(popup);
-      // Position near the click
-      var rect = popup.getBoundingClientRect();
-      var x = Math.min(evt.clientX, window.innerWidth - rect.width - 12);
-      var y = evt.clientY + 8;
-      if (y + rect.height > window.innerHeight - 12) { y = evt.clientY - rect.height - 8; }
-      if (x < 8) x = 8;
-      if (y < 8) y = 8;
-      popup.style.left = x + 'px';
-      popup.style.top = y + 'px';
-      // Close on outside click
-      setTimeout(function() {
-        document.addEventListener('click', closeNutrientMissingOnOutside);
-      }, 50);
-    }
-    function closeNutrientMissingPopup() {
-      var el = document.getElementById('nutrient-missing-popup');
-      if (el) el.remove();
-      document.removeEventListener('click', closeNutrientMissingOnOutside);
-    }
-    function closeNutrientMissingOnOutside(e) {
-      var popup = document.getElementById('nutrient-missing-popup');
-      if (popup && !popup.contains(e.target) && !e.target.closest('.nutrient-flag')) {
-        closeNutrientMissingPopup();
-      }
-    }
-
-    // === Build results table HTML (always visible) ===
-    function buildSuppResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet) {
-      var cid = 'supp';
-      var mm = missingMap || {};
-      var nd = noDataSet || {};
-      // Blank out fields where no product has any data
-      Object.keys(nd).forEach(function(f) { totals[f] = null; });
-      // 0 is a valid value
-      function fmtV(v, dp) { return (hasAny && v != null && v !== '') ? Number(v).toFixed(dp !== undefined ? dp : 1) : ''; }
-      function fmtPkg(v) { return (hasAny && bw && v != null && v !== '') ? (Number(v) / bw).toFixed(1) : ''; }
-      function oL(field, fallback) { return getOutputLabel(cid, field, fallback); }
-      function oV(field, dp) { return fmtOutputVal(cid, field, totals[field], hasAny, dp); }
-      function flag(field, label) { return nutrientFlagHTML(field, mm, label || SUPP_LABELS[field] || field); }
-      // Reference values next to nutrient when toggle is On
-      var refMap = getActiveRefMap(cid);
-      function withRef(field, valueHtml) {
-        if (!refMap || refMap[field] == null) return valueHtml || '';
-        // Reference stored in default units; convert when output unit toggle is alt
-        var disp = getDisplayRef(cid, field, refMap[field]);
-        if (!disp) return valueHtml || '';
-        var rv = disp.value;
-        var refStr = (Math.abs(rv) >= 10 || rv === 0) ? rv.toFixed(1) : rv.toFixed(2);
-        if (disp.unit) refStr += ' ' + disp.unit;
-        var intake = totals[field]; // always stored unit
-        var hasIntake = (hasAny && intake != null && intake !== '');
-        // Compare in stored units (refMap is stored)
-        var below = hasIntake && Number(intake) < Number(refMap[field]);
-        var style = below ? 'color:#ef4444;font-weight:700;' : '';
-        var main = (valueHtml != null && valueHtml !== '') ? valueHtml : (hasIntake ? Number(intake).toFixed(1) : '—');
-        return '<span style="' + style + '">' + main + '</span><span style="font-size:10px;color:var(--text-secondary);"> / ' + refStr + '</span>';
-      }
-
-      var kcal = totals.kcal;
-      var pro = totals.protein;
-      var carbs = totals.carbs;
-      var fat = totals.fat;
-      var pTE = kcal > 0 ? ((pro * 4) / kcal * 100) : 0;
-      var cTE = kcal > 0 ? ((carbs * 4) / kcal * 100) : 0;
-      var fTE = kcal > 0 ? ((fat * 9) / kcal * 100) : 0;
-
-      var html = '<table class="supp-result-table">';
-      html += '<tr class="supp-section-row macro"><td colspan="4">Macronutrients</td></tr>';
-      html += '<tr><td>Energy</td><td>' + (hasAny && kcal != null ? Math.round(kcal) : '') + flag('kcal') + '</td><td>Vol (mL)</td><td>' + (hasAny && totalVol ? Math.round(totalVol) : '') + '</td></tr>';
-      html += '<tr><td>kcal/kg</td><td>' + fmtPkg(kcal) + '</td><td>mL/kg</td><td>' + fmtPkg(totalVol) + '</td></tr>';
-      html += '<tr><td>Protein</td><td>' + fmtV(pro) + flag('protein') + '</td><td>%TE Pro</td><td>' + (hasAny && pTE > 0 ? pTE.toFixed(1) : '') + '</td></tr>';
-      html += '<tr><td>Pro g/kg</td><td>' + fmtPkg(pro) + '</td><td>%TE CHO</td><td>' + (hasAny && cTE > 0 ? cTE.toFixed(1) : '') + '</td></tr>';
-      html += '<tr><td>CHO</td><td>' + fmtV(carbs) + flag('carbs') + '</td><td>%TE Fat</td><td>' + (hasAny && fTE > 0 ? fTE.toFixed(1) : '') + '</td></tr>';
-      html += '<tr><td>Fat</td><td>' + fmtV(fat) + flag('fat') + '</td><td>Fibre</td><td>' + fmtV(totals.fibre) + flag('fibre') + '</td></tr>';
-      html += '<tr><td>Water</td><td>' + fmtV(totals.water, 0) + flag('water') + '</td><td>kcal/100mL</td><td>' + (hasAny && totalVol > 0 && kcal != null ? (kcal / totalVol * 100).toFixed(0) : '') + '</td></tr>';
-      html += '<tr class="supp-section-row vitamin"><td colspan="4">Vitamins</td></tr>';
-      html += '<tr><td>' + oL('vitA','Vit A') + '</td><td>' + withRef('vitA', oV('vitA')) + flag('vitA') + '</td><td>' + oL('vitD','Vit D') + '</td><td>' + withRef('vitD', oV('vitD')) + flag('vitD') + '</td></tr>';
-      html += '<tr><td>' + oL('vitE','Vit E') + '</td><td>' + oV('vitE') + flag('vitE') + '</td><td>Vit K</td><td>' + fmtV(totals.vitK) + flag('vitK') + '</td></tr>';
-      html += '<tr><td>Vit C</td><td>' + withRef('vitC', fmtV(totals.vitC)) + flag('vitC') + '</td><td>Vit B1</td><td>' + withRef('thiamin', oV('thiamin',3)) + flag('thiamin') + '</td></tr>';
-      html += '<tr><td>Vit B2</td><td>' + withRef('riboflavin', fmtV(totals.riboflavin)) + flag('riboflavin') + '</td><td>Vit B3</td><td>' + withRef('niacin', fmtV(totals.niacin)) + flag('niacin') + '</td></tr>';
-      html += '<tr><td>Vit B6</td><td>' + withRef('vitB6', fmtV(totals.vitB6)) + flag('vitB6') + '</td><td>Folate</td><td>' + withRef('folate', fmtV(totals.folate, 0)) + flag('folate') + '</td></tr>';
-      html += '<tr><td>Vit B12</td><td>' + withRef('vitB12', fmtV(totals.vitB12)) + flag('vitB12') + '</td><td>Vit B5</td><td>' + fmtV(totals.pantoAcid) + flag('pantoAcid') + '</td></tr>';
-      html += '<tr><td>Biotin</td><td>' + fmtV(totals.biotin) + flag('biotin') + '</td><td>Choline</td><td>' + fmtV(totals.choline) + flag('choline') + '</td></tr>';
-      html += '<tr class="supp-section-row mineral"><td colspan="4">Minerals</td></tr>';
-      html += '<tr><td>' + oL('na','Na') + '</td><td>' + withRef('na', oV('na',1)) + flag('na') + '</td><td>' + oL('k','K') + '</td><td>' + withRef('k', oV('k',1)) + flag('k') + '</td></tr>';
-      html += '<tr><td>' + oL('p','PO4') + '</td><td>' + withRef('p', oV('p',1)) + flag('p') + '</td><td>' + oL('ca','Ca') + '</td><td>' + withRef('ca', oV('ca',0)) + flag('ca') + '</td></tr>';
-      html += '<tr><td>' + oL('iron','Fe') + '</td><td>' + withRef('iron', oV('iron')) + flag('iron') + '</td><td>' + oL('zinc','Zn') + '</td><td>' + withRef('zinc', oV('zinc')) + flag('zinc') + '</td></tr>';
-      html += '<tr><td>' + oL('iodine','I') + '</td><td>' + withRef('iodine', oV('iodine')) + flag('iodine') + '</td><td>' + oL('selenium','Se') + '</td><td>' + withRef('selenium', oV('selenium')) + flag('selenium') + '</td></tr>';
-      html += '<tr><td>' + oL('copper','Cu') + '</td><td>' + withRef('copper', oV('copper')) + flag('copper') + '</td><td>' + oL('manganese','Mn') + '</td><td>' + oV('manganese') + flag('manganese') + '</td></tr>';
-      html += '<tr><td>' + oL('chromium','Cr') + '</td><td>' + oV('chromium') + flag('chromium') + '</td><td>' + oL('molybdenum','Mo') + '</td><td>' + oV('molybdenum') + flag('molybdenum') + '</td></tr>';
-      html += '<tr><td>' + oL('magnesium','Mg') + '</td><td>' + withRef('magnesium', oV('magnesium',0)) + flag('magnesium') + '</td><td>' + oL('chloride','Cl') + '</td><td>' + oV('chloride',0) + flag('chloride') + '</td></tr>';
-      html += '</table>';
-      return html;
-    }
-
-    // === Calculate combined totals (fixed 5 rows) ===
-    function calcSuppTotals() {
-      var bw = parseFloat(document.getElementById('supp-bw').value);
-      var totals = {};
-      SUPP_FIELDS.forEach(function(f) { totals[f] = 0; });
-      var totalVol = 0;
-      var hasAny = false;
-
-      // Track which products contribute and which are missing each nutrient
-      var activeProducts = []; // [{name, fields:{field:true/false}}]
-
-      for (var i = 1; i <= 5; i++) {
-        var selEl = document.getElementById('supp-sel-' + i);
-        var strEl = document.getElementById('supp-str-' + i);
-        var volEl = document.getElementById('supp-vol-' + i);
-        var freqEl = document.getElementById('supp-freq-' + i);
-        if (!selEl || !volEl || !freqEl) continue;
-
-        var vol = parseFloat(volEl.value);
-        var freq = parseFloat(freqEl.value);
-        var str = parseFloat(strEl.value);
-        if (isNaN(freq)) freq = 0;
-        if (isNaN(str) || str === 0) str = 1;
-        if (!selEl.value || !vol || freq <= 0) continue;
-
-        var supp = findProductByKey(selEl.value);
-        if (!supp) continue;
-
-        var prodTrack = { name: supp.name, fields: {} };
-        if (supp.unitType === 'persachet') {
-          var sachets = vol;
-          var sachetMl = supp.sachetSize || 0;
-          SUPP_FIELDS.forEach(function(key) {
-            if (supp[key] != null && supp[key] !== '') {
-              totals[key] += supp[key] * sachets * freq * str;
-              prodTrack.fields[key] = true;
-            } else {
-              prodTrack.fields[key] = false;
-            }
-          });
-          totalVol += sachets * sachetMl * freq;
-        } else {
-          var f = vol / 100;
-          SUPP_FIELDS.forEach(function(key) {
-            if (supp[key] != null && supp[key] !== '') {
-              totals[key] += supp[key] * f * freq * str;
-              prodTrack.fields[key] = true;
-            } else {
-              prodTrack.fields[key] = false;
-            }
-          });
-          totalVol += vol * freq;
-        }
-        activeProducts.push(prodTrack);
-        hasAny = true;
-      }
-
-      // Add water volume
-      var waterVol = parseFloat(document.getElementById('supp-water-vol').value) || 0;
-      var waterFreq = parseFloat(document.getElementById('supp-water-freq').value) || 0;
-      var dailyWater = waterVol * waterFreq;
-      if (dailyWater > 0) {
-        totalVol += dailyWater;
-        totals.water += dailyWater;
-        hasAny = true;
-      }
-
-      // Build missingMap: field -> [names of products missing that field]
-      var missingMap = buildMissingMap(activeProducts);
-      var noDataSet = buildNoDataSet(activeProducts);
-      var flagCount = Object.keys(missingMap).length;
-      if (flagCount > 0) console.log('[Adult Supp] Flags for ' + flagCount + ' nutrients: ' + Object.keys(missingMap).join(', '));
-      if (activeProducts.length > 0) console.log('[Adult Supp] Active products: ' + activeProducts.length + ', noData fields: ' + Object.keys(noDataSet).length);
-
-      var container = document.getElementById('supp-results-container');
-      container.innerHTML = buildSuppResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet);
-      lastSuppTotals = hasAny ? totals : null;
-    }
-
-    // === Init supplement dropdowns + render blank results on page load ===
-    function initSuppDropdowns() {
-      refreshAllSuppDropdowns();
-      // Render blank results table immediately
-      var emptyTotals = {};
-      SUPP_FIELDS.forEach(function(f) { emptyTotals[f] = 0; });
-      document.getElementById('supp-results-container').innerHTML = buildSuppResultsHTML(emptyTotals, 0, 0, false);
-    }
-
-    // =============================================
-    // Category Manager (shared for supp + ped)
-    // =============================================
-    var catMgrType = ''; // 'supp' or 'ped'
-    var catRenameIdx = -1;
-
-    function openCatManager(type) {
-      catMgrType = type;
-      var title = type === 'supp' ? 'Adult Formula Categories' : 'Paediatric Milk Categories';
-      document.getElementById('cat-mgr-title').textContent = title;
-      document.getElementById('cat-mgr-new').value = '';
-      renderCatMgrList();
-      document.getElementById('cat-manager-modal').style.display = '';
-    }
-
-    function closeCatManager() {
-      document.getElementById('cat-manager-modal').style.display = 'none';
-    }
-
-    function getCatList() {
-      return catMgrType === 'supp' ? suppCategories : pedCategories;
-    }
-
-    function renderCatMgrList() {
-      var list = getCatList();
-      var container = document.getElementById('cat-mgr-list');
-      if (list.length === 0) {
-        container.innerHTML = '<div style="text-align:center;padding:12px;color:var(--text-secondary);font-size:13px;">No categories yet. Add one below.</div>';
-        return;
-      }
-      container.innerHTML = list.map(function(cat, idx) {
-        var isFirst = idx === 0;
-        var isLast = idx === list.length - 1;
-        return '<div style="display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:1px solid var(--border-color);">' +
-          '<span style="flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + cat + '</span>' +
-          '<button onclick="moveCat(' + idx + ',-1)" style="background:none;border:none;font-size:13px;cursor:pointer;padding:4px;color:' + (isFirst ? 'var(--text-tertiary)' : 'var(--accent)') + ';" ' + (isFirst ? 'disabled' : '') + '><i class="fas fa-arrow-up"></i></button>' +
-          '<button onclick="moveCat(' + idx + ',1)" style="background:none;border:none;font-size:13px;cursor:pointer;padding:4px;color:' + (isLast ? 'var(--text-tertiary)' : 'var(--accent)') + ';" ' + (isLast ? 'disabled' : '') + '><i class="fas fa-arrow-down"></i></button>' +
-          '<button onclick="openCatRename(' + idx + ')" style="background:none;border:none;font-size:13px;cursor:pointer;padding:4px;color:var(--text-secondary);"><i class="fas fa-pen"></i></button>' +
-          '<button onclick="deleteCat(' + idx + ')" style="background:none;border:none;font-size:13px;cursor:pointer;padding:4px;color:#ef4444;"><i class="fas fa-times"></i></button>' +
-        '</div>';
-      }).join('');
-    }
-
-    function moveCat(idx, direction) {
-      var list = getCatList();
-      var newIdx = idx + direction;
-      if (newIdx < 0 || newIdx >= list.length) return;
-      var temp = list[idx];
-      list[idx] = list[newIdx];
-      list[newIdx] = temp;
-      renderCatMgrList();
-      saveCatList();
-    }
-
-    function openCatRename(idx) {
-      catRenameIdx = idx;
-      var list = getCatList();
-      document.getElementById('cat-rename-input').value = list[idx];
-      document.getElementById('cat-rename-modal').style.display = '';
-      setTimeout(function() { document.getElementById('cat-rename-input').focus(); }, 100);
-    }
-
-    function closeCatRename() {
-      document.getElementById('cat-rename-modal').style.display = 'none';
-      catRenameIdx = -1;
-    }
-
-    function confirmCatRename() {
-      var list = getCatList();
-      var newName = document.getElementById('cat-rename-input').value.trim();
-      if (!newName || catRenameIdx < 0) return;
-      var oldName = list[catRenameIdx];
-      if (newName === oldName) { closeCatRename(); return; }
-      // Check for duplicate
-      if (list.indexOf(newName) >= 0) { closeCatRename(); return; }
-      // Cascade rename to all items
-      list[catRenameIdx] = newName;
-      if (catMgrType === 'supp') {
-        suppDB.forEach(function(s) { if (s.category === oldName) s.category = newName; });
-        saveSuppData();
-      } else {
-        formulaDatabase.forEach(function(f) { if (f.category === oldName) f.category = newName; });
-        saveFormulaData();
-      }
-      closeCatRename();
-      renderCatMgrList();
-      saveCatList();
-    }
-
-    function deleteCat(idx) {
-      var list = getCatList();
-      list.splice(idx, 1);
-      renderCatMgrList();
-      saveCatList();
-    }
-
-    function addCatItem() {
-      var input = document.getElementById('cat-mgr-new');
-      var name = input.value.trim();
-      if (!name) return;
-      var list = getCatList();
-      if (list.indexOf(name) >= 0) { input.value = ''; return; }
-      list.push(name);
-      input.value = '';
-      renderCatMgrList();
-      saveCatList();
-    }
-
-    function rebuildCatSelectOptions(selectId, cats) {
-      var sel = document.getElementById(selectId);
-      if (!sel) return;
-      var curVal = sel.value;
-      var html = '<option value="">-- Select Category --</option>';
-      cats.forEach(function(c) {
-        html += '<option value="' + c + '">' + c + '</option>';
-      });
-      sel.innerHTML = html;
-      // Restore previous value if still in list
-      if (curVal && cats.indexOf(curVal) >= 0) sel.value = curVal;
-    }
-
-    function saveSuppData() {
-      localSave('suppDB', { items: suppDB, nextId: suppNextId });
-      if (fbReady && fbDb && fbDataLoaded) fbDb.ref('supplements').set({ items: suppDB, nextId: suppNextId });
-    }
-
-    function saveFormulaData() {
-      localSave('formulaDB', formulaDatabase);
-      if (fbReady && fbDb && fbDataLoaded) fbDb.ref('formulaDatabase').set(formulaDatabase);
-    }
-
-    function saveCatList() {
-      if (catMgrType === 'supp') {
-        localSave('suppCategories', suppCategories);
-        if (fbReady && fbDb && fbDataLoaded) fbDb.ref('suppCategories').set(suppCategories);
-        rebuildCatSelectOptions('ns-category', suppCategories);
-        refreshAllSuppDropdowns();
-      } else {
-        localSave('pedCategories', pedCategories);
-        if (fbReady && fbDb && fbDataLoaded) fbDb.ref('pedCategories').set(pedCategories);
-        rebuildCatSelectOptions('fm-category', pedCategories);
-        populateFormulaDropdown();
-      }
-    }
-
-    // Close modals on overlay click
-    document.getElementById('cat-manager-modal').addEventListener('click', function(e) { if (e.target === this) closeCatManager(); });
-    document.getElementById('cat-rename-modal').addEventListener('click', function(e) { if (e.target === this) closeCatRename(); });
-    document.getElementById('supp-modal').addEventListener('click', function(e) { if (e.target === this) closeSuppModal(); });
-    document.getElementById('supp-info-modal').addEventListener('click', function(e) { if (e.target === this) closeSuppInfoModal(); });
-    document.getElementById('formula-modal').addEventListener('click', function(e) { if (e.target === this) closeFormulaModal(); });
-    document.getElementById('formula-info-modal').addEventListener('click', function(e) { if (e.target === this) closeFormulaInfoModal(); });
-
-    // Infant Formula Database (from Excel) - includes CHO (carbohydrates)
-    let formulaDatabase = [];
-
-    function buildFormulaOptionsHTML() {
-      return buildCombinedDropdownHTML('');
-    }
-
-    function populateFormulaDropdown() {
-      // Populate grid dropdowns using two-step category → product
-      for (var i = 1; i <= 5; i++) {
-        var sel = document.getElementById('fm-sel-' + i);
-        if (!sel) continue;
-        var mode = sel.getAttribute('data-mode') || 'cat';
-        var cat = sel.getAttribute('data-cat') || '';
-        var curVal = sel.value;
-        if (mode === 'prod' && cat) {
-          if (curVal && (curVal.indexOf('f:') === 0 || curVal.indexOf('s:') === 0)) {
-            // If current value is adult product but data-cat lost adult prefix, fix it
-            if (curVal.indexOf('s:') === 0 && !isAdultCatKey(cat)) {
-              var ap = findProductByKey(curVal);
-              cat = adultCatKey(ap && ap.category ? ap.category : cat);
-            }
-            showFmProducts(i, cat, curVal);
-          } else {
-            showFmProducts(i, cat);
-          }
-        } else {
-          showFmCategories(i);
         }
       }
       // Populate Custom Strength + Reverse dropdowns (category → product)
@@ -6029,7 +5849,150 @@
     }
 
     // === Ped Milk grid: build results HTML (always visible) ===
-    function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet) {
+        var lastSuppTotals = null;
+
+function buildSuppResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet) {
+      var cid = 'supp';
+      var mm = missingMap || {};
+      var nd = noDataSet || {};
+      // Blank out fields where no product has any data
+      Object.keys(nd).forEach(function(f) { totals[f] = null; });
+      // 0 is a valid value
+      function fmtV(v, dp) { return (hasAny && v != null && v !== '') ? Number(v).toFixed(dp !== undefined ? dp : 1) : ''; }
+      function fmtPkg(v) { return (hasAny && bw && v != null && v !== '') ? (Number(v) / bw).toFixed(1) : ''; }
+      function oL(field, fallback) { return getOutputLabel(cid, field, fallback); }
+      function oV(field, dp) { return fmtOutputVal(cid, field, totals[field], hasAny, dp); }
+      function flag(field, label) { return nutrientFlagHTML(field, mm, label || SUPP_LABELS[field] || field); }
+      // Reference values next to nutrient when toggle is On
+      var refMap = getActiveRefMap(cid);
+      function withRef(field, valueHtml) {
+        if (!refMap || refMap[field] == null) return valueHtml || '';
+        // Reference stored in default units; convert when output unit toggle is alt
+        var disp = getDisplayRef(cid, field, refMap[field]);
+        if (!disp) return valueHtml || '';
+        var rv = disp.value;
+        var refStr = (Math.abs(rv) >= 10 || rv === 0) ? rv.toFixed(1) : rv.toFixed(2);
+        if (disp.unit) refStr += ' ' + disp.unit;
+        var intake = totals[field]; // always stored unit
+        var hasIntake = (hasAny && intake != null && intake !== '');
+        // Compare in stored units (refMap is stored)
+        var below = hasIntake && Number(intake) < Number(refMap[field]);
+        var style = below ? 'color:#ef4444;font-weight:700;' : '';
+        var main = (valueHtml != null && valueHtml !== '') ? valueHtml : (hasIntake ? Number(intake).toFixed(1) : '—');
+        return '<span style="' + style + '">' + main + '</span><span style="font-size:10px;color:var(--text-secondary);"> / ' + refStr + '</span>';
+      }
+
+      var kcal = totals.kcal;
+      var pro = totals.protein;
+      var carbs = totals.carbs;
+      var fat = totals.fat;
+      var pTE = kcal > 0 ? ((pro * 4) / kcal * 100) : 0;
+      var cTE = kcal > 0 ? ((carbs * 4) / kcal * 100) : 0;
+      var fTE = kcal > 0 ? ((fat * 9) / kcal * 100) : 0;
+
+      var html = '<table class="supp-result-table">';
+      html += '<tr class="supp-section-row macro"><td colspan="4">Macronutrients</td></tr>';
+      html += '<tr><td>Energy</td><td>' + (hasAny && kcal != null ? Math.round(kcal) : '') + flag('kcal') + '</td><td>Vol (mL)</td><td>' + (hasAny && totalVol ? Math.round(totalVol) : '') + '</td></tr>';
+      html += '<tr><td>kcal/kg</td><td>' + fmtPkg(kcal) + '</td><td>mL/kg</td><td>' + fmtPkg(totalVol) + '</td></tr>';
+      html += '<tr><td>Protein</td><td>' + fmtV(pro) + flag('protein') + '</td><td>%TE Pro <span style="font-size:9px;color:var(--text-secondary);font-weight:400;">(7.2-12%)</span></td><td>' + (hasAny && pTE > 0 ? pTE.toFixed(1) : '') + '</td></tr>';
+      html += '<tr><td>Pro g/kg</td><td>' + fmtPkg(pro) + '</td><td>%TE CHO</td><td>' + (hasAny && cTE > 0 ? cTE.toFixed(1) : '') + '</td></tr>';
+      html += '<tr><td>CHO</td><td>' + fmtV(carbs) + flag('carbs') + '</td><td>%TE Fat</td><td>' + (hasAny && fTE > 0 ? fTE.toFixed(1) : '') + '</td></tr>';
+      html += '<tr><td>Fat</td><td>' + fmtV(fat) + flag('fat') + '</td><td>Fibre</td><td>' + fmtV(totals.fibre) + flag('fibre') + '</td></tr>';
+      html += '<tr><td>Water</td><td>' + fmtV(totals.water, 0) + flag('water') + '</td><td>kcal/100mL</td><td>' + (hasAny && totalVol > 0 && kcal != null ? (kcal / totalVol * 100).toFixed(0) : '') + '</td></tr>';
+      html += '<tr class="supp-section-row vitamin"><td colspan="4">Vitamins</td></tr>';
+      html += '<tr><td>' + oL('vitA','Vit A') + '</td><td>' + withRef('vitA', oV('vitA')) + flag('vitA') + '</td><td>' + oL('vitD','Vit D') + '</td><td>' + withRef('vitD', oV('vitD')) + flag('vitD') + '</td></tr>';
+      html += '<tr><td>' + oL('vitE','Vit E') + '</td><td>' + oV('vitE') + flag('vitE') + '</td><td>Vit K</td><td>' + fmtV(totals.vitK) + flag('vitK') + '</td></tr>';
+      html += '<tr><td>Vit C</td><td>' + withRef('vitC', fmtV(totals.vitC)) + flag('vitC') + '</td><td>Vit B1</td><td>' + withRef('thiamin', oV('thiamin',3)) + flag('thiamin') + '</td></tr>';
+      html += '<tr><td>Vit B2</td><td>' + withRef('riboflavin', fmtV(totals.riboflavin)) + flag('riboflavin') + '</td><td>Vit B3</td><td>' + withRef('niacin', fmtV(totals.niacin)) + flag('niacin') + '</td></tr>';
+      html += '<tr><td>Vit B6</td><td>' + withRef('vitB6', fmtV(totals.vitB6)) + flag('vitB6') + '</td><td>Folate</td><td>' + withRef('folate', fmtV(totals.folate, 0)) + flag('folate') + '</td></tr>';
+      html += '<tr><td>Vit B12</td><td>' + withRef('vitB12', fmtV(totals.vitB12)) + flag('vitB12') + '</td><td>Vit B5</td><td>' + fmtV(totals.pantoAcid) + flag('pantoAcid') + '</td></tr>';
+      html += '<tr><td>Biotin</td><td>' + fmtV(totals.biotin) + flag('biotin') + '</td><td>Choline</td><td>' + fmtV(totals.choline) + flag('choline') + '</td></tr>';
+      // Section: Minerals
+      html += '<tr class="supp-section-row mineral"><td colspan="4">Minerals</td></tr>';
+      html += '<tr><td>' + oL('na','Na') + '</td><td>' + withRef('na', oV('na',1)) + flag('na') + '</td><td>' + oL('k','K') + '</td><td>' + withRef('k', oV('k',1)) + flag('k') + '</td></tr>';
+      html += '<tr><td>' + oL('p','PO4') + '</td><td>' + withRef('p', oV('p',1)) + flag('p') + '</td><td>' + oL('ca','Ca') + '</td><td>' + withRef('ca', oV('ca',0)) + flag('ca') + '</td></tr>';
+      html += '<tr><td>' + oL('iron','Fe') + '</td><td>' + withRef('iron', oV('iron')) + flag('iron') + '</td><td>' + oL('zinc','Zn') + '</td><td>' + withRef('zinc', oV('zinc')) + flag('zinc') + '</td></tr>';
+      html += '<tr><td>' + oL('iodine','I') + '</td><td>' + withRef('iodine', oV('iodine')) + flag('iodine') + '</td><td>' + oL('selenium','Se') + '</td><td>' + withRef('selenium', oV('selenium')) + flag('selenium') + '</td></tr>';
+      html += '<tr><td>' + oL('copper','Cu') + '</td><td>' + withRef('copper', oV('copper')) + flag('copper') + '</td><td>' + oL('manganese','Mn') + '</td><td>' + oV('manganese') + flag('manganese') + '</td></tr>';
+      html += '<tr><td>' + oL('chromium','Cr') + '</td><td>' + oV('chromium') + flag('chromium') + '</td><td>' + oL('molybdenum','Mo') + '</td><td>' + oV('molybdenum') + flag('molybdenum') + '</td></tr>';
+      html += '<tr><td>' + oL('magnesium','Mg') + '</td><td>' + withRef('magnesium', oV('magnesium',0)) + flag('magnesium') + '</td><td>' + oL('chloride','Cl') + '</td><td>' + oV('chloride',0) + flag('chloride') + '</td></tr>';
+      html += '</table>';
+      return html;
+    }
+
+    function calcSuppTotals() {
+      var bw = parseFloat(document.getElementById('supp-bw').value);
+      var totals = {};
+      SUPP_FIELDS.forEach(function(f) { totals[f] = 0; });
+      var totalVol = 0;
+      var hasAny = false;
+      var activeProducts = [];
+      for (var i = 1; i <= 5; i++) {
+        var selEl = document.getElementById('supp-sel-' + i);
+        var strEl = document.getElementById('supp-str-' + i);
+        var volEl = document.getElementById('supp-vol-' + i);
+        var freqEl = document.getElementById('supp-freq-' + i);
+        if (!selEl || !volEl || !freqEl) continue;
+        var vol = parseFloat(volEl.value);
+        var freq = parseFloat(freqEl.value);
+        var str = parseFloat(strEl.value);
+        if (isNaN(freq)) freq = 0;
+        if (isNaN(str) || str === 0) str = 1;
+        if (!selEl.value || !vol || freq <= 0) continue;
+        var fm = findProductByKey(selEl.value);
+        if (!fm) continue;
+        var factor = (vol / 100) * freq * str;
+        var prodTrack = { name: fm.name, fields: {} };
+        SUPP_FIELDS.forEach(function(key) {
+          if (fm[key] != null && fm[key] !== '') {
+            totals[key] += fm[key] * factor;
+            prodTrack.fields[key] = true;
+          } else {
+            prodTrack.fields[key] = false;
+          }
+        });
+        totalVol += vol * freq;
+        activeProducts.push(prodTrack);
+        hasAny = true;
+      }
+      // Water
+      var wVol = parseFloat(document.getElementById('supp-water-vol').value) || 0;
+      var wFreq = parseFloat(document.getElementById('supp-water-freq').value) || 0;
+      var dailyWater = wVol * wFreq;
+      if (dailyWater > 0) { totalVol += dailyWater; totals.water += dailyWater; hasAny = true; }
+      var missingMap = buildMissingMap(activeProducts);
+      var noDataSet = buildNoDataSet(activeProducts);
+      var flagCount = Object.keys(missingMap).length;
+      if (flagCount > 0) console.log('[Adult Milk] Flags for ' + flagCount + ' nutrients: ' + Object.keys(missingMap).join(', '));
+      if (activeProducts.length > 0) console.log('[Adult Milk] Active products: ' + activeProducts.length + ', noData fields: ' + Object.keys(noDataSet).length);
+      document.getElementById('supp-results-container').innerHTML = buildSuppResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet);
+      lastSuppTotals = hasAny ? totals : null;
+    }
+
+    function clearAllSuppRows() {
+      for (var i = 1; i <= 5; i++) {
+        var sel = document.getElementById('supp-sel-' + i);
+        var str = document.getElementById('supp-str-' + i);
+        var vol = document.getElementById('supp-vol-' + i);
+        var freq = document.getElementById('supp-freq-' + i);
+        if (sel) showSuppCategories(i);
+        if (str) str.value = '';
+        if (vol) vol.value = '';
+        if (freq) freq.value = '0';
+      }
+      var wv = document.getElementById('supp-water-vol');
+      var wf = document.getElementById('supp-water-freq');
+      if (wv) wv.value = '';
+      if (wf) wf.value = '0';
+      var bwEl = document.getElementById('fm-bw');
+      if (bwEl) bwEl.value = '';
+      var emptyTotals = {};
+      SUPP_FIELDS.forEach(function(f) { emptyTotals[f] = 0; });
+      document.getElementById('supp-results-container').innerHTML = buildSuppResultsHTML(emptyTotals, 0, 0, false);
+    }
+
+
+function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet) {
       var cid = 'fm';
       var mm = missingMap || {};
       var nd = noDataSet || {};
@@ -6167,6 +6130,44 @@
       var emptyTotals = {};
       SUPP_FIELDS.forEach(function(f) { emptyTotals[f] = 0; });
       document.getElementById('fm-results-container').innerHTML = buildFormulaResultsHTML(emptyTotals, 0, 0, false);
+    }
+
+    function initSuppDropdowns() {
+      for (var i = 1; i <= 5; i++) showSuppCategories(i);
+      var emptyTotals = {};
+      SUPP_FIELDS.forEach(function(f) { emptyTotals[f] = 0; });
+      var cont = document.getElementById('supp-results-container');
+      if (cont) cont.innerHTML = buildSuppResultsHTML(emptyTotals, 0, 0, false);
+      refreshAllSuppDropdowns();
+    }
+
+    function populateFormulaDropdown() {
+      // Category options for ped rows + strength/reverse cascade lists
+      for (var i = 1; i <= 5; i++) {
+        var catEl = document.getElementById('fm-cat-' + i);
+        var sel = document.getElementById('fm-sel-' + i);
+        if (!catEl) continue;
+        var prevCat = catEl.value || (sel && sel.getAttribute('data-cat')) || '';
+        var prevVal = sel ? sel.value : '';
+        if (prevVal && (prevVal.indexOf('f:') === 0 || prevVal.indexOf('s:') === 0)) {
+          showFmProducts(i, prevCat || (function() {
+            var pr = findProductByKey(prevVal);
+            if (!pr) return '';
+            return prevVal.indexOf('s:') === 0 ? adultCatKey(pr.category || 'Uncategorized') : (pr.category || '');
+          })(), prevVal);
+        } else if (prevCat) {
+          showFmProducts(i, prevCat, '');
+        } else {
+          showFmCategories(i);
+        }
+      }
+      // Strength / reverse still use category→product cascade helpers if present
+      if (typeof restoreCalcDropdown === 'function') {
+        var savedStrength = typeof getPref === 'function' ? getPref('pref_strength_formula') : '';
+        var savedReverse = typeof getPref === 'function' ? getPref('pref_reverse_formula') : '';
+        restoreCalcDropdown('strength', savedStrength);
+        restoreCalcDropdown('reverse', savedReverse);
+      }
     }
 
     function initFormulaGrid() {
@@ -8276,5 +8277,14 @@
       }
     });
   </script>
+
+  <div class="prod-picker-backdrop" id="prod-picker-backdrop" onclick="closeProdPicker()"></div>
+  <div class="prod-picker-sheet" id="prod-picker-sheet">
+    <div class="prod-picker-head">
+      <span id="prod-picker-title">Select product</span>
+      <button type="button" onclick="closeProdPicker()">Close</button>
+    </div>
+    <div class="prod-picker-list" id="prod-picker-list"></div>
+  </div>
 </body>
 </html>
