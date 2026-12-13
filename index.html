@@ -341,7 +341,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.36</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.37</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-auth-btn" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;">
@@ -2858,6 +2858,7 @@
         _loadsPending--;
         if (_loadsPending <= 0) {
           fbDataLoaded = true;
+          setTimeout(function() { try { loadMilkSessionState(); } catch (eMS) {} }, 300);
           console.log('Firebase: all data loaded — saves now enabled');
           // Existing products without a date → set last update to today (one-time backfill)
           ensureUpdatedAtBackfillAndSave();
@@ -6127,6 +6128,147 @@
       return html;
     }
 
+
+    // ===== Persist Adult / Paed milk calculation selections =====
+    var _milkSessionSaveTimer = null;
+    var _milkSessionRestoring = false;
+
+    function collectMilkKindState(kind) {
+      var prefix = kind === 'supp' ? 'supp' : 'fm';
+      var rows = [];
+      for (var i = 1; i <= 5; i++) {
+        var catEl = document.getElementById(prefix + '-cat-' + i);
+        var selEl = document.getElementById(prefix + '-sel-' + i);
+        var strEl = document.getElementById(prefix + '-str-' + i);
+        var volEl = document.getElementById(prefix + '-vol-' + i);
+        var freqEl = document.getElementById(prefix + '-freq-' + i);
+        var cat = catEl ? (catEl.value || '') : (selEl ? (selEl.getAttribute('data-cat') || '') : '');
+        var key = selEl ? (selEl.value || '') : '';
+        rows.push({
+          cat: cat,
+          key: key,
+          str: strEl ? strEl.value : '',
+          vol: volEl ? volEl.value : '',
+          freq: freqEl ? freqEl.value : '0'
+        });
+      }
+      var wVol = document.getElementById(prefix + '-water-vol');
+      var wFreq = document.getElementById(prefix + '-water-freq');
+      var bwEl = document.getElementById(prefix + '-bw');
+      return {
+        rows: rows,
+        waterVol: wVol ? wVol.value : '',
+        waterFreq: wFreq ? wFreq.value : '0',
+        bw: bwEl ? bwEl.value : ''
+      };
+    }
+
+    function collectMilkSessionState() {
+      return {
+        adult: collectMilkKindState('supp'),
+        ped: collectMilkKindState('fm'),
+        savedAt: (typeof todayDateStr === 'function') ? todayDateStr() : new Date().toISOString()
+      };
+    }
+
+    function saveMilkSessionState(immediate) {
+      if (_milkSessionRestoring) return;
+      function doSave() {
+        try {
+          var state = collectMilkSessionState();
+          localSave('milkSession', state);
+          if (fbReady && fbDb && fbUser && fbUser.uid) {
+            fbDb.ref('milkSessions/' + fbUser.uid).set(state).catch(function(e) {
+              console.log('milkSession Firebase save error: ' + (e && e.message));
+            });
+          }
+        } catch (e) {
+          console.log('saveMilkSessionState error: ' + e.message);
+        }
+      }
+      if (immediate) {
+        if (_milkSessionSaveTimer) { clearTimeout(_milkSessionSaveTimer); _milkSessionSaveTimer = null; }
+        doSave();
+        return;
+      }
+      if (_milkSessionSaveTimer) clearTimeout(_milkSessionSaveTimer);
+      _milkSessionSaveTimer = setTimeout(doSave, 400);
+    }
+
+    function applyMilkKindState(kind, state) {
+      if (!state || !state.rows) return;
+      var prefix = kind === 'supp' ? 'supp' : 'fm';
+      for (var i = 1; i <= 5; i++) {
+        var row = state.rows[i - 1] || {};
+        var cat = row.cat || '';
+        var key = row.key || '';
+        if (kind === 'supp') {
+          if (cat || key) showSuppProducts(i, cat, key);
+          else showSuppCategories(i);
+        } else {
+          if (cat || key) showFmProducts(i, cat, key);
+          else showFmCategories(i);
+        }
+        var strEl = document.getElementById(prefix + '-str-' + i);
+        var volEl = document.getElementById(prefix + '-vol-' + i);
+        var freqEl = document.getElementById(prefix + '-freq-' + i);
+        if (strEl) strEl.value = row.str != null ? row.str : '';
+        if (volEl) volEl.value = row.vol != null ? row.vol : '';
+        if (freqEl) freqEl.value = (row.freq != null && row.freq !== '') ? row.freq : '0';
+      }
+      var wVol = document.getElementById(prefix + '-water-vol');
+      var wFreq = document.getElementById(prefix + '-water-freq');
+      var bwEl = document.getElementById(prefix + '-bw');
+      if (wVol) wVol.value = state.waterVol != null ? state.waterVol : '';
+      if (wFreq) wFreq.value = (state.waterFreq != null && state.waterFreq !== '') ? state.waterFreq : '0';
+      if (bwEl) bwEl.value = state.bw != null ? state.bw : '';
+    }
+
+    function restoreMilkSessionState(state) {
+      if (!state) return;
+      _milkSessionRestoring = true;
+      try {
+        if (state.adult) applyMilkKindState('supp', state.adult);
+        if (state.ped) applyMilkKindState('fm', state.ped);
+        try { calcSuppTotals(); } catch (e1) {}
+        try { calcFormulaTotals(); } catch (e2) {}
+      } finally {
+        _milkSessionRestoring = false;
+      }
+    }
+
+    function clearMilkSessionState() {
+      try { localSave('milkSession', null); } catch (e) {}
+      try {
+        if (_ls) _ls.removeItem('milkSession');
+      } catch (e2) {}
+      if (fbReady && fbDb && fbUser && fbUser.uid) {
+        fbDb.ref('milkSessions/' + fbUser.uid).remove().catch(function() {});
+      }
+    }
+
+    function loadMilkSessionState() {
+      // Prefer Firebase when signed in; fall back to local cache
+      function fromLocal() {
+        var cached = null;
+        try { cached = localLoad('milkSession'); } catch (e) {}
+        if (cached && (cached.adult || cached.ped)) restoreMilkSessionState(cached);
+      }
+      if (fbReady && fbDb && fbUser && fbUser.uid) {
+        fbDb.ref('milkSessions/' + fbUser.uid).once('value').then(function(snap) {
+          var data = snap.val();
+          if (data && (data.adult || data.ped)) {
+            localSave('milkSession', data);
+            restoreMilkSessionState(data);
+          } else {
+            fromLocal();
+          }
+        }).catch(function() { fromLocal(); });
+      } else {
+        fromLocal();
+      }
+    }
+
     function calcSuppTotals() {
       var bw = parseFloat(document.getElementById('supp-bw').value);
       var totals = {};
@@ -6174,6 +6316,7 @@
       if (activeProducts.length > 0) console.log('[Adult Milk] Active products: ' + activeProducts.length + ', noData fields: ' + Object.keys(noDataSet).length);
       document.getElementById('supp-results-container').innerHTML = buildSuppResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet);
       lastSuppTotals = hasAny ? totals : null;
+      saveMilkSessionState();
     }
 
     function clearAllSuppRows() {
@@ -6196,6 +6339,7 @@
       var emptyTotals = {};
       SUPP_FIELDS.forEach(function(f) { emptyTotals[f] = 0; });
       document.getElementById('supp-results-container').innerHTML = buildSuppResultsHTML(emptyTotals, 0, 0, false);
+          saveMilkSessionState(true);
     }
 
 
@@ -6315,6 +6459,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
       if (activeProducts.length > 0) console.log('[Ped Milk] Active products: ' + activeProducts.length + ', noData fields: ' + Object.keys(noDataSet).length);
       document.getElementById('fm-results-container').innerHTML = buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet);
       lastFmTotals = hasAny ? totals : null;
+      saveMilkSessionState();
     }
 
     function clearAllFormulaRows() {
@@ -6337,6 +6482,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
       var emptyTotals = {};
       SUPP_FIELDS.forEach(function(f) { emptyTotals[f] = 0; });
       document.getElementById('fm-results-container').innerHTML = buildFormulaResultsHTML(emptyTotals, 0, 0, false);
+          saveMilkSessionState(true);
     }
 
     function initSuppDropdowns() {
@@ -8494,6 +8640,8 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
         initSuppDropdowns();
         populateFoodCategories();
         initStockTab();
+        // Restore last milk calc selections (local first; Firebase overwrites after sign-in)
+        setTimeout(function() { try { loadMilkSessionState(); } catch (eR) { console.log(eR); } }, 200);
 
         var todayStr = new Date().toISOString().split('T')[0];
         var pregEl = document.getElementById('preg-check-date');
