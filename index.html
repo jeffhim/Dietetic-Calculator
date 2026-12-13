@@ -97,14 +97,21 @@
     }
     .header {
       background: var(--header-bg);
-      padding: 12px 20px;
-      padding-top: calc(env(safe-area-inset-top) + 10px);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 3px 14px rgba(180, 120, 140, 0.18);
+      padding: 6px 12px;
+      padding-top: calc(env(safe-area-inset-top) + 4px);
+      padding-bottom: 6px;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      box-shadow: 0 2px 10px rgba(180, 120, 140, 0.16);
+      min-height: 40px;
     }
-    .header h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.12); font-family: "M PLUS Rounded 1c", "Nunito", sans-serif; }
+    .header h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.12); font-family: "M PLUS Rounded 1c", "Nunito", sans-serif; line-height: 1.2; margin: 0; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .theme-toggle-btn { width: 30px; height: 30px; font-size: 13px; }
+    #fb-auth-btn { white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+    /* Offset page content below fixed header */
+    body { padding-top: calc(env(safe-area-inset-top) + 44px) !important; }
     .tab-bar {
       position: fixed;
       bottom: 0;
@@ -326,13 +333,15 @@
   </style>
 </head>
 <body>
-  <div class="header" style="display:flex;align-items:center;justify-content:space-between;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.6;">v12.31</span></h1>
-    <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
-    <button id="fb-auth-btn" onclick="fbToggleAuth()" style="background:rgba(255,255,255,0.2);border:none;border-radius:16px;padding:4px 10px;font-size:11px;color:#fff;cursor:pointer;display:none;align-items:center;gap:5px;font-family:inherit;">
-      <i class="fas fa-user-circle" style="font-size:14px;"></i>
-      <span id="fb-auth-label">Sign in</span>
-    </button>
+  <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.32</span></h1>
+    <div class="header-actions">
+      <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
+      <button id="fb-auth-btn" onclick="fbToggleAuth()" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;">
+        <i class="fas fa-user-circle" style="font-size:13px;"></i>
+        <span id="fb-auth-label">Sign in</span>
+      </button>
+    </div>
   </div>
 
   <!-- Tab 1: Adult -->
@@ -2661,18 +2670,40 @@
     let fbUser = null;
 
     // Initialize Firebase (only if config is filled in)
+
+    // Normalize Firebase RTDB value → array (handles object-with-numeric-keys)
+    function fbToArray(data) {
+      if (!data) return [];
+      if (Array.isArray(data)) return data.filter(function(x) { return x != null; });
+      if (typeof data === 'object') {
+        return Object.keys(data).sort(function(a,b) {
+          var na = parseInt(a,10), nb = parseInt(b,10);
+          if (!isNaN(na) && !isNaN(nb)) return na - nb;
+          return String(a).localeCompare(String(b));
+        }).map(function(k) { return data[k]; }).filter(function(x) { return x != null; });
+      }
+      return [];
+    }
+
     function initFirebase() {
       try {
-        if (firebaseConfig.apiKey === 'YOUR_API_KEY') {
+        if (!firebaseConfig || firebaseConfig.apiKey === 'YOUR_API_KEY') {
           console.log('Firebase: using local-only mode (no config set)');
+          var b0 = document.getElementById('fb-auth-btn');
+          if (b0) { b0.style.display = 'flex'; document.getElementById('fb-auth-label').textContent = 'Local'; }
           return;
         }
         if (typeof firebase !== 'undefined') {
-          fbApp = firebase.initializeApp(firebaseConfig);
+          try {
+            fbApp = firebase.app();
+          } catch (eInit) {
+            fbApp = firebase.initializeApp(firebaseConfig);
+          }
           fbDb = firebase.database();
           fbAuth = firebase.auth();
-          // Show the auth button
-          document.getElementById('fb-auth-btn').style.display = 'flex';
+          // Always show auth button when Firebase is configured
+          var authBtn = document.getElementById('fb-auth-btn');
+          if (authBtn) authBtn.style.display = 'flex';
           // Load shared data immediately (public read, no auth required)
           loadSharedDataPublic();
           // Listen for auth state changes
@@ -2756,9 +2787,10 @@
         }
       }
       fbLoadFormulaDB(function(fbFormulas) {
-        if (fbFormulas && Array.isArray(fbFormulas) && fbFormulas.length > 0) {
+        var arr = fbToArray(fbFormulas);
+        if (arr.length > 0) {
           formulaDatabase.length = 0;
-          fbFormulas.forEach(function(f) { formulaDatabase.push(f); });
+          arr.forEach(function(f) { formulaDatabase.push(f); });
         } else if (formulaDatabase.length > 0) {
           // Firebase empty but local has data — push up
           fbDb.ref('formulaDatabase').set(formulaDatabase);
@@ -2855,31 +2887,38 @@
       // Load supplements
       fbDb.ref('supplements').once('value').then(function(snap) {
         var data = snap.val();
-        if (data && data.items) {
-          suppDB = data.items;
-          suppNextId = data.nextId || (suppDB.length > 0 ? Math.max.apply(null, suppDB.map(function(s) { return s.id; })) + 1 : 1);
-          backfillUpdatedAt(suppDB);
-          localSave('suppDB', { items: suppDB, nextId: suppNextId });
-          initSuppDropdowns();
+        if (data) {
+          var items = fbToArray(data.items != null ? data.items : data);
+          if (items.length > 0) {
+            suppDB = items;
+            suppNextId = data.nextId || (suppDB.length > 0 ? Math.max.apply(null, suppDB.map(function(s) { return s.id || 0; })) + 1 : 1);
+            backfillUpdatedAt(suppDB);
+            localSave('suppDB', { items: suppDB, nextId: suppNextId });
+            console.log('Public load: ' + suppDB.length + ' supplements from Firebase');
+            initSuppDropdowns();
+          }
         }
-      }).catch(function() {});
+      }).catch(function(e) { console.log('Public load supplements error: ' + (e && e.message)); });
       // Load formulas
       fbDb.ref('formulaDatabase').once('value').then(function(snap) {
         var data = snap.val();
-        if (data && Array.isArray(data) && data.length > 0) {
+        var arr = fbToArray(data);
+        if (arr.length > 0) {
           formulaDatabase.length = 0;
-          data.forEach(function(f) { formulaDatabase.push(f); });
+          arr.forEach(function(f) { formulaDatabase.push(f); });
           backfillUpdatedAt(formulaDatabase);
           localSave('formulaDB', formulaDatabase);
           initFormulaNextId();
           initFormulaGrid();
+          console.log('Public load: ' + formulaDatabase.length + ' formulas from Firebase');
         }
-      }).catch(function() {});
+      }).catch(function(e) { console.log('Public load formulas error: ' + (e && e.message)); });
       // Load category lists
       fbDb.ref('suppCategories').once('value').then(function(snap) {
         var data = snap.val();
-        if (data && Array.isArray(data) && data.length > 0) {
-          suppCategories = data;
+        var cats = fbToArray(data);
+        if (cats.length > 0) {
+          suppCategories = cats;
           localSave('suppCategories', suppCategories);
           rebuildCatSelectOptions('ns-category', suppCategories);
           refreshAllSuppDropdowns();
@@ -2887,8 +2926,9 @@
       }).catch(function() {});
       fbDb.ref('pedCategories').once('value').then(function(snap) {
         var data = snap.val();
-        if (data && Array.isArray(data) && data.length > 0) {
-          pedCategories = data;
+        var cats = fbToArray(data);
+        if (cats.length > 0) {
+          pedCategories = cats;
           localSave('pedCategories', pedCategories);
           rebuildCatSelectOptions('fm-category', pedCategories);
           populateFormulaDropdown();
@@ -2977,11 +3017,14 @@
       if (!fbReady) { callback(); return; }
       fbDb.ref('supplements').once('value').then(function(snap) {
         var data = snap.val();
-        if (data && data.items) {
-          suppDB = data.items;
-          suppNextId = data.nextId || (suppDB.length > 0 ? Math.max.apply(null, suppDB.map(function(s) { return s.id; })) + 1 : 1);
-          // Update local cache with Firebase data (source of truth)
-          localSave('suppDB', { items: suppDB, nextId: suppNextId });
+        if (data) {
+          var items = fbToArray(data.items != null ? data.items : data);
+          if (items.length > 0) {
+            suppDB = items;
+            suppNextId = data.nextId || (suppDB.length > 0 ? Math.max.apply(null, suppDB.map(function(s) { return s.id || 0; })) + 1 : 1);
+            localSave('suppDB', { items: suppDB, nextId: suppNextId });
+            console.log('Auth load: ' + suppDB.length + ' supplements');
+          }
         }
         callback();
       }).catch(function(e) {
@@ -3001,8 +3044,13 @@
       if (!fbReady) { callback(null); return; }
       fbDb.ref('formulaDatabase').once('value').then(function(snap) {
         var data = snap.val();
-        if (data) localSave('formulaDB', data);
-        callback(data);
+        var arr = fbToArray(data);
+        if (arr.length > 0) {
+          localSave('formulaDB', arr);
+          callback(arr);
+        } else {
+          callback(null);
+        }
       }).catch(function(e) {
         console.log('Firebase load formula error: ' + e.message);
         callback(null);
