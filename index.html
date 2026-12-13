@@ -109,7 +109,14 @@
     .header h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.12); font-family: "M PLUS Rounded 1c", "Nunito", sans-serif; line-height: 1.2; margin: 0; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .theme-toggle-btn { width: 30px; height: 30px; font-size: 13px; }
-    #fb-auth-btn { white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+    #fb-auth-btn {
+      white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis;
+      pointer-events: auto !important; position: relative; z-index: 100002;
+      min-height: 32px; min-width: 70px;
+      -webkit-user-select: none; user-select: none;
+    }
+    .header { z-index: 100000 !important; pointer-events: auto; }
+    .header-actions { position: relative; z-index: 100001; pointer-events: auto; }
     /* Offset page content below fixed header */
     body { padding-top: calc(env(safe-area-inset-top) + 44px) !important; }
     .tab-bar {
@@ -334,10 +341,10 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.33</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.34</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
-      <button id="fb-auth-btn" onclick="fbToggleAuth()" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;">
+      <button type="button" id="fb-auth-btn" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;">
         <i class="fas fa-user-circle" style="font-size:13px;"></i>
         <span id="fb-auth-label">Sign in</span>
       </button>
@@ -2774,6 +2781,7 @@
 
     // Google sign-in / sign-out toggle
     function fbToggleAuth() {
+      try { console.log("[auth] fbToggleAuth clicked, fbAuth=", !!fbAuth, "fbUser=", !!(typeof fbUser!=="undefined"&&fbUser)); } catch(eLog) {}
       if (!fbAuth) {
         alert('Firebase Auth is not ready. Please wait a moment and try again, or check network.');
         return;
@@ -2839,7 +2847,10 @@
       });
     }
 
-    // Load all data after sign-in (if Firebase empty, push local data up)
+    window.fbToggleAuth = fbToggleAuth;
+    window.initFirebase = initFirebase;
+
+        // Load all data after sign-in (if Firebase empty, push local data up)
     function fbLoadAllData() {
       fbDataLoaded = false;
       var _loadsPending = 6; // 6 parallel async loads
@@ -8355,41 +8366,72 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
       event.target.value = '';
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function wireAuthButton() {
+      var btn = document.getElementById('fb-auth-btn');
+      if (!btn || btn.getAttribute('data-wired') === '1') return;
+      btn.setAttribute('data-wired', '1');
+      function handler(ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        // Visual feedback so user knows the tap registered
+        btn.style.opacity = '0.6';
+        setTimeout(function() { btn.style.opacity = '1'; }, 200);
+        try {
+          if (typeof window.fbToggleAuth === 'function') {
+            window.fbToggleAuth();
+          } else if (typeof fbToggleAuth === 'function') {
+            fbToggleAuth();
+          } else {
+            alert('Sign-in function missing. Please fully reload the page.');
+          }
+        } catch (err) {
+          alert('Sign-in error: ' + (err && err.message ? err.message : err));
+        }
+      }
+      btn.addEventListener('click', handler, false);
+      btn.addEventListener('touchend', function(ev) {
+        // Avoid double-fire with click on some devices: only use touchend if needed
+        // Prefer click; touchend as backup when click does not fire
+      }, false);
+    }
+
+    function bootApp() {
       try {
-        // Load cached data from localStorage before anything else
-        // This ensures supplements/formulas from last session are available
-        // even without signing in to Firebase
         loadLocalCache();
-
         initFirebase();
+        wireAuthButton();
 
-        // Inject unit selectors into both modals
         injectUnitSelectors('ns-');
         injectUnitSelectors('fm-');
 
-        // Initialize UI with local-cached or hardcoded data immediately
-        // (Firebase data will reload after Google sign-in via onAuthStateChanged)
         initFormulaNextId();
         initFormulaGrid();
         initSuppDropdowns();
         populateFoodCategories();
         initStockTab();
 
-        // Set default dates to today
         var todayStr = new Date().toISOString().split('T')[0];
-        document.getElementById('preg-check-date').value = todayStr;
+        var pregEl = document.getElementById('preg-check-date');
+        if (pregEl) pregEl.value = todayStr;
         var pedAssessEl = document.getElementById('ped-assess-date');
         if (pedAssessEl) pedAssessEl.value = todayStr;
 
-        // Auto-select number input content on focus (tap/click) for quick overwrite
         document.querySelectorAll('.supp-grid-row input[type="number"], .supp-bw-row input[type="number"]').forEach(function(input) {
           input.addEventListener('focus', function() { this.select(); });
         });
       } catch (e) {
-        console.log('DOMContentLoaded init error: ' + e.message + ' | Stack: ' + e.stack);
+        console.log('bootApp error: ' + e.message + ' | Stack: ' + e.stack);
+        try { alert('App init error: ' + e.message); } catch (e2) {}
       }
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+    // Extra safety: wire button after a tick in case DOM was incomplete
+    setTimeout(wireAuthButton, 300);
+    setTimeout(wireAuthButton, 1500);
   </script>
 
   <div class="prod-picker-backdrop" id="prod-picker-backdrop" onclick="closeProdPicker()"></div>
