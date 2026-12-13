@@ -341,7 +341,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.34</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.35</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-auth-btn" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;">
@@ -4460,6 +4460,7 @@
 
     // Supplements - user-defined (values per 100mL)
     let suppDB = [];
+    let formulaDatabase = [];  // paediatric milk products (loaded from Firebase / cache)
     let suppNextId = 1;
     let suppEditId = null;
     const SUPP_ROWS = 5;
@@ -8396,10 +8397,14 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
 
     function bootApp() {
       try {
+        // Ensure core arrays always exist even if earlier seed code was stripped
+        if (typeof formulaDatabase === 'undefined') { window.formulaDatabase = []; }
+        if (typeof suppDB === 'undefined') { window.suppDB = []; }
         loadLocalCache();
-        initFirebase();
-        wireAuthButton();
-
+      } catch (e0) { console.log('loadLocalCache error', e0); }
+      try { initFirebase(); } catch (e1) { console.log('initFirebase error', e1); }
+      try { wireAuthButton(); } catch (e2) { console.log('wireAuthButton error', e2); }
+      try {
         injectUnitSelectors('ns-');
         injectUnitSelectors('fm-');
 
