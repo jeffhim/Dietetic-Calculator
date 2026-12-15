@@ -341,7 +341,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.38</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.39</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-auth-btn" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;">
@@ -1532,10 +1532,10 @@
 
   <!-- Category Manager Modal (shared for supp + ped) -->
   <div id="cat-manager-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100050;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(env(safe-area-inset-top) + 56px);">
-    <div style="max-width:420px;margin:12px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
+    <div style="max-width:420px;margin:12px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;position:relative;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <span id="cat-mgr-title" style="font-size:16px;font-weight:700;">Manage Categories</span>
-        <button onclick="closeCatManager()" style="background:none;border:none;font-size:20px;color:var(--text-secondary);cursor:pointer;">✕</button>
+        <button type="button" onclick="closeCatManager()" style="background:var(--bg-tertiary);border:none;border-radius:50%;width:36px;height:36px;font-size:18px;color:var(--text-primary);cursor:pointer;line-height:1;">✕</button>
       </div>
       <div id="cat-mgr-list" style="margin-bottom:12px;max-height:50vh;overflow-y:auto;"></div>
       <div style="display:flex;gap:8px;">
@@ -1628,17 +1628,18 @@
 
     <!-- Category Manager modal -->
     <div id="stock-cat-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100050;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(env(safe-area-inset-top) + 56px);">
-      <div style="max-width:400px;margin:12px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;XPLACEHOLDER auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
+      <div style="max-width:400px;margin:12px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;position:relative;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-          <span style="font-size:16px;font-weight:700;">Manage Categories</span>
-          <button onclick="closeStockCatManager()" style="background:none;border:none;font-size:20px;color:var(--text-secondary);cursor:pointer;">✕</button>
+          <span style="font-size:16px;font-weight:700;">Manage Stock Categories</span>
+          <button type="button" onclick="closeStockCatManager()" style="background:var(--bg-tertiary);border:none;border-radius:50%;width:36px;height:36px;font-size:18px;color:var(--text-primary);cursor:pointer;line-height:1;">✕</button>
         </div>
-        <div id="stock-cat-list" style="margin-bottom:12px;"></div>
+        <div id="stock-cat-list" style="margin-bottom:12px;max-height:50vh;overflow-y:auto;"></div>
         <div style="display:flex;gap:8px;">
-          <input type="text" class="input-field" id="stock-new-cat" placeholder="New category name" style="flex:1;">
-          <button class="btn btn-primary" onclick="addStockCategory()" style="width:auto;padding:10px 16px;"><i class="fas fa-plus"></i></button>
+          <input type="text" class="input-field" id="stock-new-cat" placeholder="New category name" style="flex:1;" onkeydown="if(event.key==='Enter')addStockCategory()">
+          <button type="button" class="btn btn-primary" onclick="addStockCategory()" style="width:auto;padding:10px 16px;"><i class="fas fa-plus"></i></button>
         </div>
       </div>
+    </div>
     </div>
 
     </div><!-- /stock-section-panel -->
@@ -4467,8 +4468,8 @@
     }
 
     // Category lists for adult supplements and paediatric milks
-    var suppCategories = ['Standard Formula', 'Higher Energy Formula', 'DM Formula', 'Renal Formula', 'Wound Healing Formula', 'Cancer Formula', 'Hepatic Formula', 'Meal Replacement', 'Modular', 'Medications', 'Others'];
-    var pedCategories = ['Amino Acid Formula', 'Extensively Hydrolyzed Formula', 'High Energy Formula (<1 year)', 'High Energy Formula (>1 year)', 'Soy/Lactose-free Formula', 'Stage 1 Formula (0-6m)', 'Stage 2 Formula (6-12m)', 'Stage 3 Formula (1-3y)', 'Preterm Formula', 'Other'];
+    var suppCategories = [];
+    var pedCategories = [];
 
     // Supplements - user-defined (values per 100mL)
     let suppDB = [];
@@ -7722,7 +7723,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
 
     // ========== Stock Tab: Formula Inventory ==========
     var stockItems = []; // [{id, name, category, status:'green'|'yellow'|'red', notes}]
-    var stockCategories = ['Standard', 'High Protein', 'Renal', 'Diabetic', 'Paediatric', 'Fibre'];
+    var stockCategories = [];
     var stockFilter = 'all'; // 'all', 'green', 'yellow', 'red'
     var stockCatFilter = null; // null = all, or category string
     var stockEditId = null;
@@ -7889,13 +7890,148 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     }
 
     // Category manager
+    
+    // ===== Milk category manager (Adult / Paed) =====
+    var _catMgrKind = 'supp'; // 'supp' | 'ped'
+
+    function getCatMgrArray() {
+      return _catMgrKind === 'ped' ? pedCategories : suppCategories;
+    }
+
+    function setCatMgrArray(arr) {
+      if (_catMgrKind === 'ped') pedCategories = arr;
+      else suppCategories = arr;
+    }
+
+    function openCatManager(kind) {
+      _catMgrKind = (kind === 'ped') ? 'ped' : 'supp';
+      var title = document.getElementById('cat-mgr-title');
+      if (title) title.textContent = (_catMgrKind === 'ped') ? 'Paediatric Milk Categories' : 'Adult Milk Categories';
+      renderCatMgrList();
+      var modal = document.getElementById('cat-manager-modal');
+      if (!modal) { alert('Category manager missing'); return; }
+      modal.style.display = 'block';
+    }
+
+    function closeCatManager() {
+      var modal = document.getElementById('cat-manager-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function renderCatMgrList() {
+      var list = document.getElementById('cat-mgr-list');
+      if (!list) return;
+      var arr = getCatMgrArray() || [];
+      if (arr.length === 0) {
+        list.innerHTML = '<div style="text-align:center;padding:12px;color:var(--text-secondary);font-size:13px;">No categories yet. Add your own below.</div>';
+        return;
+      }
+      list.innerHTML = arr.map(function(cat, idx) {
+        var safe = String(cat).replace(/</g, '&lt;');
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--border-color);gap:8px;">' +
+          '<span style="font-size:14px;flex:1;">' + safe + '</span>' +
+          '<button type="button" onclick="renameCatItem(' + idx + ')" style="background:var(--bg-tertiary);border:none;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;color:var(--text-primary);">Rename</button>' +
+          '<button type="button" onclick="removeCatItem(' + idx + ')" style="background:none;border:none;color:#ef4444;font-size:14px;cursor:pointer;padding:6px 8px;"><i class="fas fa-times"></i></button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function addCatItem() {
+      var input = document.getElementById('cat-mgr-new');
+      var name = input ? input.value.trim() : '';
+      if (!name) return;
+      var arr = getCatMgrArray().slice();
+      if (arr.indexOf(name) >= 0) { alert('Category already exists'); return; }
+      arr.push(name);
+      setCatMgrArray(arr);
+      if (input) input.value = '';
+      persistCatMgr();
+      renderCatMgrList();
+    }
+
+    function removeCatItem(idx) {
+      var arr = getCatMgrArray().slice();
+      if (idx < 0 || idx >= arr.length) return;
+      if (!confirm('Delete category "' + arr[idx] + '"?')) return;
+      arr.splice(idx, 1);
+      setCatMgrArray(arr);
+      persistCatMgr();
+      renderCatMgrList();
+    }
+
+    var _catRenameIdx = -1;
+    function renameCatItem(idx) {
+      _catRenameIdx = idx;
+      var arr = getCatMgrArray();
+      var input = document.getElementById('cat-rename-input');
+      if (input) input.value = arr[idx] || '';
+      var modal = document.getElementById('cat-rename-modal');
+      if (modal) modal.style.display = 'block';
+    }
+
+    function closeCatRename() {
+      var modal = document.getElementById('cat-rename-modal');
+      if (modal) modal.style.display = 'none';
+      _catRenameIdx = -1;
+    }
+
+    function confirmCatRename() {
+      var input = document.getElementById('cat-rename-input');
+      var name = input ? input.value.trim() : '';
+      if (!name || _catRenameIdx < 0) { closeCatRename(); return; }
+      var arr = getCatMgrArray().slice();
+      var oldName = arr[_catRenameIdx];
+      arr[_catRenameIdx] = name;
+      setCatMgrArray(arr);
+      // Update products using old category name
+      if (_catMgrKind === 'ped') {
+        formulaDatabase.forEach(function(f) {
+          if ((f.category || '') === oldName) f.category = name;
+        });
+        try { localSave('formulaDB', formulaDatabase); } catch (e) {}
+        if (fbReady && fbDb && fbDataLoaded) try { fbDb.ref('formulaDatabase').set(formulaDatabase); } catch (e2) {}
+      } else {
+        suppDB.forEach(function(s) {
+          if ((s.category || '') === oldName) s.category = name;
+        });
+        try { localSave('suppDB', { items: suppDB, nextId: suppNextId }); } catch (e) {}
+        if (fbReady && fbDb && fbDataLoaded) try { fbDb.ref('supplements').set({ items: suppDB, nextId: suppNextId }); } catch (e2) {}
+      }
+      persistCatMgr();
+      closeCatRename();
+      renderCatMgrList();
+      try { refreshAllSuppDropdowns(); } catch (e3) {}
+      try { populateFormulaDropdown(); } catch (e4) {}
+    }
+
+    function persistCatMgr() {
+      if (_catMgrKind === 'ped') {
+        localSave('pedCategories', pedCategories);
+        if (fbReady && fbDb) fbDb.ref('pedCategories').set(pedCategories).catch(function(){});
+        try { rebuildCatSelectOptions('fm-category', pedCategories); } catch (e) {}
+        try { populateFormulaDropdown(); } catch (e2) {}
+      } else {
+        localSave('suppCategories', suppCategories);
+        if (fbReady && fbDb) fbDb.ref('suppCategories').set(suppCategories).catch(function(){});
+        try { rebuildCatSelectOptions('ns-category', suppCategories); } catch (e) {}
+        try { refreshAllSuppDropdowns(); } catch (e2) {}
+      }
+    }
+
     function openStockCatManager() {
-      renderStockCatList();
-      document.getElementById('stock-cat-modal').style.display = '';
+      try {
+        renderStockCatList();
+        var modal = document.getElementById('stock-cat-modal');
+        if (!modal) { alert('Category manager missing'); return; }
+        modal.style.display = 'block';
+      } catch (e) {
+        alert('Open categories error: ' + e.message);
+      }
     }
 
     function closeStockCatManager() {
-      document.getElementById('stock-cat-modal').style.display = 'none';
+      var modal = document.getElementById('stock-cat-modal');
+      if (modal) modal.style.display = 'none';
     }
 
     function renderStockCatList() {
