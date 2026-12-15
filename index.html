@@ -341,7 +341,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.39</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.40</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-auth-btn" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;">
@@ -1640,8 +1640,6 @@
         </div>
       </div>
     </div>
-    </div>
-
     </div><!-- /stock-section-panel -->
 
     <div id="food-section-panel" style="display:none;">
@@ -1803,7 +1801,6 @@
         <button class="btn btn-primary" style="padding:12px; font-size:14px;" onclick="fbUploadFoodDB()"><i class="fas fa-cloud-arrow-up" style="margin-right:4px;"></i>Upload to Firebase</button>
       </div>
     </div>
-  </div>
 
   <!-- Food Add/Edit Modal -->
   <div class="modal-overlay" id="food-modal">
@@ -1856,6 +1853,7 @@
   </div>
 
   </div><!-- /food-section-panel -->
+  </div><!-- /tab-stock -->
 
   <!-- Tab 5: Keto -->
   <div id="tab-keto" class="tab-content">
