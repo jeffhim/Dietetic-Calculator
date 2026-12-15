@@ -321,7 +321,7 @@
     .nutrient-item { text-align: center; padding: 12px 8px; background: var(--bg-secondary); border-radius: 10px; }
     .nutrient-value { font-size: 18px; font-weight: 700; color: var(--success); }
     .nutrient-name { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+    .modal-overlay { z-index: 100050; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
     .modal-overlay.active { display: flex; }
     .modal { background: var(--bg-secondary); border-radius: 24px; padding: 24px; width: 100%; max-width: 400px; max-height: 80vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
@@ -341,7 +341,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.37</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.38</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-auth-btn" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;">
@@ -1531,8 +1531,8 @@
 
 
   <!-- Category Manager Modal (shared for supp + ped) -->
-  <div id="cat-manager-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;">
-    <div style="max-width:420px;margin:60px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
+  <div id="cat-manager-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100050;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(env(safe-area-inset-top) + 56px);">
+    <div style="max-width:420px;margin:12px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <span id="cat-mgr-title" style="font-size:16px;font-weight:700;">Manage Categories</span>
         <button onclick="closeCatManager()" style="background:none;border:none;font-size:20px;color:var(--text-secondary);cursor:pointer;">✕</button>
@@ -1546,8 +1546,8 @@
   </div>
 
   <!-- Category Rename Modal -->
-  <div id="cat-rename-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:10000;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;">
-    <div style="max-width:380px;margin:100px auto;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
+  <div id="cat-rename-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100060;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(env(safe-area-inset-top) + 56px);">
+    <div style="max-width:380px;margin:12px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <span style="font-size:15px;font-weight:700;">Rename Category</span>
         <button onclick="closeCatRename()" style="background:none;border:none;font-size:18px;color:var(--text-secondary);cursor:pointer;">✕</button>
@@ -1559,12 +1559,17 @@
 
   <!-- Tab: Stock (Nutrition Formula Inventory) -->
   <div id="tab-stock" class="tab-content">
-    <!-- Category filter -->
+    <div class="segment-control" id="stock-food-toggle" style="margin-bottom:12px;">
+      <button type="button" class="segment-btn active" id="stock-tab-btn-stock" onclick="switchStockFoodTab('stock')">Milk Stock</button>
+      <button type="button" class="segment-btn" id="stock-tab-btn-food" onclick="switchStockFoodTab('food')">Food List</button>
+    </div>
+
+    <div id="stock-section-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <span style="font-size:16px;font-weight:700;">Formula Stock</span>
       <div style="display:flex;gap:6px;">
-        <button class="supp-add-btn auth-only" onclick="openStockCatManager()" style="background:var(--bg-tertiary);color:var(--text-primary);"><i class="fas fa-tags" style="font-size:10px;"></i> Categories</button>
-        <button class="supp-add-btn auth-only" onclick="openStockModal()"><i class="fas fa-plus" style="font-size:10px;"></i> Add</button>
+        <button type="button" class="supp-add-btn auth-only" onclick="openStockCatManager()" style="background:var(--bg-tertiary);color:var(--text-primary);"><i class="fas fa-tags" style="font-size:10px;"></i> Categories</button>
+        <button type="button" class="supp-add-btn auth-only" onclick="openStockModal()"><i class="fas fa-plus" style="font-size:10px;"></i> Add</button>
       </div>
     </div>
     <!-- Filter bar -->
@@ -1585,8 +1590,8 @@
     </div>
 
     <!-- Add/Edit modal -->
-    <div id="stock-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;">
-      <div style="max-width:400px;margin:60px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
+    <div id="stock-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100050;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(env(safe-area-inset-top) + 56px);">
+      <div style="max-width:400px;margin:12px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
           <span id="stock-modal-title" style="font-size:16px;font-weight:700;">Add Product</span>
           <button onclick="closeStockModal()" style="background:none;border:none;font-size:20px;color:var(--text-secondary);cursor:pointer;">✕</button>
@@ -1622,8 +1627,8 @@
     </div>
 
     <!-- Category Manager modal -->
-    <div id="stock-cat-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;">
-      <div style="max-width:400px;margin:60px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
+    <div id="stock-cat-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100050;background:rgba(0,0,0,0.5);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(env(safe-area-inset-top) + 56px);">
+      <div style="max-width:400px;margin:12px auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;XPLACEHOLDER auto 40px;background:var(--bg-primary);border-radius:16px;padding:20px;margin-left:16px;margin-right:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
           <span style="font-size:16px;font-weight:700;">Manage Categories</span>
           <button onclick="closeStockCatManager()" style="background:none;border:none;font-size:20px;color:var(--text-secondary);cursor:pointer;">✕</button>
@@ -1636,15 +1641,19 @@
       </div>
     </div>
 
-    <!-- Divider between Stock and Food sections -->
-    <div style="margin:24px 0 16px;border-top:2px solid var(--border-color);"></div>
+    </div><!-- /stock-section-panel -->
 
+    <div id="food-section-panel" style="display:none;">
     <div class="card">
-      <div class="card-header">
+      <div class="card-header" style="align-items:flex-start;">
         <div class="card-icon green"><i class="fas fa-utensils"></i></div>
-        <div>
+        <div style="flex:1;">
           <div class="card-title">TMH Food List</div>
           <div class="card-subtitle">Search nutrition, texture &amp; diet suitability</div>
+        </div>
+        <div class="auth-only" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+          <button type="button" class="supp-add-btn" onclick="openFoodModal()" style="background:var(--accent);color:#fff;"><i class="fas fa-plus" style="font-size:10px;"></i> Add</button>
+          <button type="button" class="supp-add-btn" onclick="toggleFoodManage(true)" style="background:var(--bg-tertiary);color:var(--text-primary);"><i class="fas fa-pen" style="font-size:10px;"></i> Manage</button>
         </div>
       </div>
 
@@ -1844,6 +1853,8 @@
       <button class="btn btn-primary" onclick="saveFoodItem()"><i class="fas fa-save" style="margin-right:6px;"></i>Save Food</button>
     </div>
   </div>
+
+  </div><!-- /food-section-panel -->
 
   <!-- Tab 5: Keto -->
   <div id="tab-keto" class="tab-content">
@@ -7951,6 +7962,21 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     function initStockTab() {
       renderStockCatFilterBar();
       renderStockList();
+      switchStockFoodTab('stock');
+    }
+
+    function switchStockFoodTab(which) {
+      var stockPanel = document.getElementById('stock-section-panel');
+      var foodPanel = document.getElementById('food-section-panel');
+      var btnS = document.getElementById('stock-tab-btn-stock');
+      var btnF = document.getElementById('stock-tab-btn-food');
+      if (stockPanel) stockPanel.style.display = (which === 'stock') ? '' : 'none';
+      if (foodPanel) foodPanel.style.display = (which === 'food') ? '' : 'none';
+      if (btnS) btnS.classList.toggle('active', which === 'stock');
+      if (btnF) btnF.classList.toggle('active', which === 'food');
+      if (which === 'food') {
+        try { populateFoodCategories(); } catch (e) {}
+      }
     }
 
     // ========== Food Tab: TMH Food List ==========
@@ -8321,47 +8347,23 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     }
 
     // --- Manage section ---
-    function toggleFoodManage() {
+    function toggleFoodManage(forceOpen) {
       var body = document.getElementById('food-manage-body');
       var chevron = document.getElementById('food-manage-chevron');
-      if (body.style.display === 'none') {
-        body.style.display = 'block';
-        chevron.style.transform = 'rotate(180deg)';
-        renderFoodManageList();
-      } else {
-        body.style.display = 'none';
-        chevron.style.transform = '';
-      }
-    }
-
-    function renderFoodManageList() {
-      var list = document.getElementById('food-manage-list');
-      if (tmhFoodDB.length === 0) {
-        list.innerHTML = '<div style="text-align:center; padding:16px; color:var(--text-secondary); font-size:13px;">No food items yet.</div>';
+      if (!body) {
+        if (forceOpen && typeof openFoodModal === 'function') openFoodModal();
         return;
       }
-      // Group by category
-      var groups = {};
-      tmhFoodDB.forEach(function(f) {
-        if (!groups[f.cat]) groups[f.cat] = [];
-        groups[f.cat].push(f);
-      });
-      var html = '';
-      Object.keys(groups).forEach(function(cat) {
-        html += '<div style="font-size:12px; font-weight:700; color:var(--accent); margin:10px 0 4px; text-transform:uppercase; letter-spacing:0.5px;">' + cat + '</div>';
-        groups[cat].forEach(function(f) {
-          html += '<div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-color);">';
-          html += '<div style="font-size:14px; flex:1;">' + f.name + ' <span style="font-size:11px; color:var(--text-secondary);">' + (f.portion || '') + '</span></div>';
-          html += '<div style="display:flex; gap:8px;">';
-          html += '<button style="border:none; background:none; color:var(--accent); font-size:16px; cursor:pointer; padding:4px;" onclick="editFoodItem(' + f.id + ')"><i class="fas fa-pen-to-square"></i></button>';
-          html += '<button style="border:none; background:none; color:var(--danger); font-size:16px; cursor:pointer; padding:4px;" onclick="confirmDeleteFood(' + f.id + ')"><i class="fas fa-trash"></i></button>';
-          html += '</div></div>';
-        });
-      });
-      list.innerHTML = html;
+      var isOpen = body.style.display === 'block';
+      var open = (forceOpen === true) ? true : (forceOpen === false ? false : !isOpen);
+      body.style.display = open ? 'block' : 'none';
+      if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : '';
+      if (open) {
+        try { renderFoodManageList(); } catch (e) { console.log(e); }
+        try { body.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e2) {}
+      }
     }
 
-    // --- Modal: Add / Edit food ---
     function openFoodModal(editId) {
       foodEditId = editId || null;
       var modal = document.getElementById('food-modal');
