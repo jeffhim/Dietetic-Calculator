@@ -341,7 +341,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.40</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.41</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-auth-btn" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;">
@@ -835,6 +835,7 @@
       <span style="font-size: 16px; font-weight: 700;">Tube Feed Calculation</span>
       <div style="display: flex; gap: 6px;">
         <button class="supp-add-btn" onclick="openCatManager('supp')" style="background: var(--bg-tertiary); color: var(--text-primary);"><i class="fas fa-tags" style="font-size: 10px;"></i> Cat</button>
+        <button class="supp-add-btn" onclick="showMilkDataDiagnosis()" style="background: var(--bg-tertiary); color: var(--text-primary);" title="Check unit types"><i class="fas fa-stethoscope" style="font-size: 10px;"></i> Check</button>
         <button class="supp-add-btn auth-only" onclick="toggleSuppManage()" style="background: var(--bg-tertiary); color: var(--text-primary);"><i class="fas fa-cog" style="font-size: 10px;"></i> Manage</button>
         <button class="supp-add-btn auth-only" onclick="openSuppModal('add')"><i class="fas fa-plus" style="font-size: 10px;"></i> New</button>
       </div>
@@ -6279,6 +6280,79 @@
       }
     }
 
+    
+    // ===== Data quality check: unitType / sachet / suspicious entries =====
+    function diagnoseMilkData() {
+      var issues = [];
+      function checkList(arr, kind) {
+        (arr || []).forEach(function(p) {
+          if (!p) return;
+          var name = p.name || ('#' + p.id);
+          var ut = p.unitType || 'per100ml';
+          if (!p.unitType) {
+            issues.push({ kind: kind, name: name, id: p.id, level: 'info', msg: 'No unitType stored → treated as Per 100 mL' });
+          }
+          if (ut === 'persachet') {
+            var sz = parseFloat(p.sachetSize);
+            if (isNaN(sz) || sz <= 0) {
+              issues.push({ kind: kind, name: name, id: p.id, level: 'warn', msg: 'Per Sachet but missing sachetSize (mL). Calc will treat Vol as # of sachets.' });
+            }
+          }
+          // Heuristic: very high energy if labeled per100ml
+          var kcal = parseFloat(p.kcal);
+          if (!isNaN(kcal) && ut === 'per100ml' && kcal > 250) {
+            issues.push({ kind: kind, name: name, id: p.id, level: 'warn', msg: 'Energy ' + kcal + ' kcal looks high for per 100 mL (maybe per bottle/sachet data?)' });
+          }
+          if (!isNaN(kcal) && ut === 'persachet' && kcal > 0 && kcal < 50) {
+            issues.push({ kind: kind, name: name, id: p.id, level: 'info', msg: 'Energy ' + kcal + ' kcal is low for a whole sachet (maybe per 100 mL data under sachet label?)' });
+          }
+        });
+      }
+      checkList(suppDB, 'Adult');
+      checkList(formulaDatabase, 'Paed');
+      return issues;
+    }
+
+    function showMilkDataDiagnosis() {
+      var issues = diagnoseMilkData();
+      var html = '<div style="position:fixed;inset:0;z-index:100080;background:rgba(0,0,0,0.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;" id="milk-data-diag-overlay" onclick="if(event.target===this)this.remove()">' +
+        '<div style="background:var(--bg-secondary);border-radius:16px 16px 0 0;max-height:70vh;width:100%;max-width:480px;overflow:auto;padding:16px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+        '<strong style="font-size:15px;">Milk data check</strong>' +
+        '<button type="button" onclick="document.getElementById(\'milk-data-diag-overlay\').remove()" style="border:none;background:var(--bg-tertiary);border-radius:50%;width:32px;height:32px;cursor:pointer;">✕</button></div>';
+      html += '<p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">Numbers are stored <b>once</b> per product. <code>unitType</code> only says how to interpret them (per 100 mL vs per sachet). Switching the toggle does not convert values.</p>';
+      if (!issues.length) {
+        html += '<p style="font-size:13px;color:var(--success,#16a34a);">No obvious issues found in ' + (suppDB||[]).length + ' adult + ' + (formulaDatabase||[]).length + ' paediatric products.</p>';
+      } else {
+        html += '<p style="font-size:12px;margin-bottom:8px;">' + issues.length + ' note(s):</p>';
+        issues.forEach(function(it) {
+          var color = it.level === 'warn' ? '#ef4444' : 'var(--text-secondary)';
+          html += '<div style="border-bottom:1px solid var(--border-color);padding:8px 0;font-size:12px;">' +
+            '<div style="font-weight:600;">[' + it.kind + '] ' + String(it.name).replace(/</g,'&lt;') + '</div>' +
+            '<div style="color:' + color + ';">' + it.msg + '</div></div>';
+        });
+      }
+      html += '</div></div>';
+      var old = document.getElementById('milk-data-diag-overlay');
+      if (old) old.remove();
+      document.body.insertAdjacentHTML('beforeend', html);
+    }
+
+    function nutrientFactor(product, vol, freq, str) {
+      // product nutrients are stored as ONE set of numbers + unitType
+      // per100ml: values per 100 mL feed → scale by vol/100
+      // persachet: values per sachet/pack; sachetSize = reconstituted mL per sachet
+      //            → scale by vol/sachetSize (how many sachets in the feed volume)
+      var f = freq * str;
+      if (product && product.unitType === 'persachet') {
+        var sz = parseFloat(product.sachetSize);
+        if (!isNaN(sz) && sz > 0) return (vol / sz) * f;
+        // Fallback if sachet size missing: treat "vol" as number of sachets
+        return vol * f;
+      }
+      return (vol / 100) * f;
+    }
+
     function calcSuppTotals() {
       var bw = parseFloat(document.getElementById('supp-bw').value);
       var totals = {};
@@ -6300,7 +6374,7 @@
         if (!selEl.value || !vol || freq <= 0) continue;
         var fm = findProductByKey(selEl.value);
         if (!fm) continue;
-        var factor = (vol / 100) * freq * str;
+        var factor = nutrientFactor(fm, vol, freq, str);
         var prodTrack = { name: fm.name, fields: {} };
         SUPP_FIELDS.forEach(function(key) {
           if (fm[key] != null && fm[key] !== '') {
@@ -6443,7 +6517,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
         if (!selEl.value || !vol || freq <= 0) continue;
         var fm = findProductByKey(selEl.value);
         if (!fm) continue;
-        var factor = (vol / 100) * freq * str;
+        var factor = nutrientFactor(fm, vol, freq, str);
         var prodTrack = { name: fm.name, fields: {} };
         SUPP_FIELDS.forEach(function(key) {
           if (fm[key] != null && fm[key] !== '') {
