@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.49</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.50</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -5419,6 +5419,7 @@ function fbToggleAuth() {
 
     function openSuppModal(mode, id) {
       if (!guardEditAccess('Editing adult milk products')) return;
+      try { rebuildCatSelectOptions('ns-category', suppCategories || []); } catch (eCat) {}
       suppEditId = (mode === 'edit') ? id : null;
       document.getElementById('supp-modal-title').textContent = (mode === 'edit') ? 'Edit Supplement' : 'Add Supplement';
       // clear fields and reset unit selectors
@@ -5468,6 +5469,12 @@ function fbToggleAuth() {
     function saveSupp() {
       var name = document.getElementById('ns-name').value.trim() || 'Unnamed Supplement';
       var category = document.getElementById('ns-category-custom').value.trim() || document.getElementById('ns-category').value || 'Other';
+      if (category && (suppCategories || []).indexOf(category) === -1) {
+        suppCategories = (suppCategories || []).concat([category]);
+        localSave('suppCategories', suppCategories);
+        if (fbReady && fbDb && fbCanEdit) fbDb.ref('suppCategories').set(suppCategories).catch(function(){});
+        try { rebuildCatSelectOptions('ns-category', suppCategories); } catch (e) {}
+      }
       var obj = { name: name, category: category, dilution: buildDilutionString('ns-'), notes: document.getElementById('ns-notes').value.trim() };
       try { applyMilkFormToObject('ns', obj); } catch (eForm) { return; }
       SUPP_FIELDS.forEach(function(f) {
@@ -6152,6 +6159,7 @@ function fbToggleAuth() {
 
     function openFormulaModal(mode, id) {
       if (!guardEditAccess('Editing paediatric milk products')) return;
+      try { rebuildCatSelectOptions('fm-category', pedCategories || []); } catch (eCat) {}
       formulaEditId = (mode === 'edit') ? id : null;
       document.getElementById('formula-modal-title').textContent = (mode === 'edit') ? 'Edit Formula' : 'Add Formula';
       // clear
@@ -6216,6 +6224,12 @@ function fbToggleAuth() {
       if (!name) { document.getElementById('fm-name').style.borderColor = 'var(--danger)'; return; }
       document.getElementById('fm-name').style.borderColor = '';
       var category = document.getElementById('fm-category-custom').value.trim() || document.getElementById('fm-category').value || 'Other';
+      if (category && (pedCategories || []).indexOf(category) === -1) {
+        pedCategories = (pedCategories || []).concat([category]);
+        localSave('pedCategories', pedCategories);
+        if (fbReady && fbDb && fbCanEdit) fbDb.ref('pedCategories').set(pedCategories).catch(function(){});
+        try { rebuildCatSelectOptions('fm-category', pedCategories); } catch (e) {}
+      }
       var scoopVal = document.getElementById('fm-scoopWeight').value;
       var obj = {
         name: name,
@@ -8481,6 +8495,45 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
       renderCatMgrList();
       try { refreshAllSuppDropdowns(); } catch (e3) {}
       try { populateFormulaDropdown(); } catch (e4) {}
+    }
+
+    
+    function rebuildCatSelectOptions(selectId, categories) {
+      var sel = document.getElementById(selectId);
+      if (!sel) return;
+      var prev = sel.value;
+      var cats = Array.isArray(categories) ? categories.slice() : [];
+      // Keep any option already selected that is not in list (edit edge case)
+      sel.innerHTML = '';
+      var opt0 = document.createElement('option');
+      opt0.value = '';
+      opt0.textContent = '-- Select Category --';
+      sel.appendChild(opt0);
+      cats.forEach(function(c) {
+        if (!c) return;
+        var opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      });
+      if (prev) {
+        var found = false;
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === prev) { sel.value = prev; found = true; break; }
+        }
+        if (!found) {
+          var optN = document.createElement('option');
+          optN.value = prev;
+          optN.textContent = prev;
+          optN.selected = true;
+          sel.appendChild(optN);
+        }
+      }
+    }
+
+    function refreshMilkCategorySelects() {
+      try { rebuildCatSelectOptions('ns-category', suppCategories || []); } catch (e) {}
+      try { rebuildCatSelectOptions('fm-category', pedCategories || []); } catch (e2) {}
     }
 
     function persistCatMgr() {
