@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.47</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.48</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -1712,7 +1712,6 @@
         </div>
         <div class="auth-only" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
           <button type="button" class="supp-add-btn" onclick="openFoodModal()" style="background:var(--accent);color:#fff;"><i class="fas fa-plus" style="font-size:10px;"></i> Add</button>
-          <button type="button" class="supp-add-btn" onclick="toggleFoodManage(true)" style="background:var(--bg-tertiary);color:var(--text-primary);"><i class="fas fa-pen" style="font-size:10px;"></i> Manage</button>
         </div>
       </div>
 
@@ -1793,7 +1792,8 @@
         <i class="fas fa-chevron-down" id="food-manage-chevron" style="color: var(--text-secondary); transition: transform 0.2s;"></i>
       </div>
       <div id="food-manage-body" style="display:none;">
-        <button class="btn btn-primary" style="margin-bottom:14px;" onclick="openFoodModal()"><i class="fas fa-plus" style="margin-right:6px;"></i>Add New Food</button>
+        <button type="button" class="btn btn-primary" style="margin-bottom:10px;" onclick="openFoodModal()"><i class="fas fa-plus" style="margin-right:6px;"></i>Add New Food</button>
+        <input type="text" class="input-field" id="food-manage-search" placeholder="Search foods by name or category..." oninput="renderFoodManageList()" style="margin-bottom:10px;font-size:13px;padding:8px 12px;">
         <div id="food-manage-list"></div>
       </div>
     </div>
@@ -8980,7 +8980,47 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     }
 
     // --- Manage section ---
-    function toggleFoodManage(forceOpen) {
+    
+    function renderFoodManageList() {
+      var list = document.getElementById('food-manage-list');
+      if (!list) return;
+      var qEl = document.getElementById('food-manage-search');
+      var q = (qEl && qEl.value ? qEl.value : '').trim().toLowerCase();
+      var items = (tmhFoodDB || []).slice();
+      if (q) {
+        items = items.filter(function(f) {
+          var name = String(f.name || '').toLowerCase();
+          var cat = String(f.cat || '').toLowerCase();
+          return name.indexOf(q) >= 0 || cat.indexOf(q) >= 0;
+        });
+      }
+      items.sort(function(a, b) {
+        var ca = String(a.cat || ''), cb = String(b.cat || '');
+        if (ca !== cb) return ca.localeCompare(cb);
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
+      if (!items.length) {
+        list.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-secondary);font-size:13px;">' +
+          ((tmhFoodDB || []).length === 0 ? 'No foods yet. Tap “Add New Food”.' : 'No matches.') + '</div>';
+        return;
+      }
+      list.innerHTML = items.map(function(f) {
+        var id = f.id;
+        var name = String(f.name || '').replace(/</g, '&lt;');
+        var cat = String(f.cat || 'Uncategorized').replace(/</g, '&lt;');
+        var kcal = (f.kcal != null && f.kcal !== '') ? f.kcal : '—';
+        return '<div style="display:flex;align-items:center;gap:8px;padding:10px 8px;border-bottom:1px solid var(--border-color);">' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + name + '</div>' +
+            '<div style="font-size:11px;color:var(--text-secondary);">' + cat + ' · ' + kcal + ' kcal</div>' +
+          '</div>' +
+          '<button type="button" class="supp-icon-btn auth-only" onclick="editFoodItem(' + id + ')" title="Edit" style="background:var(--bg-tertiary);color:var(--text-primary);border:none;border-radius:8px;padding:8px 10px;cursor:pointer;"><i class="fas fa-pen" style="font-size:12px;"></i></button>' +
+          '<button type="button" class="supp-icon-btn auth-only" onclick="confirmDeleteFood(' + id + ')" title="Delete" style="background:rgba(239,68,68,0.12);color:#ef4444;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;"><i class="fas fa-trash" style="font-size:12px;"></i></button>' +
+        '</div>';
+      }).join('');
+    }
+
+        function toggleFoodManage(forceOpen) {
       var body = document.getElementById('food-manage-body');
       var chevron = document.getElementById('food-manage-chevron');
       if (!body) {
@@ -9155,6 +9195,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     }
 
     function deleteFood(id) {
+      if (!guardEditAccess('Deleting food')) return;
       tmhFoodDB = tmhFoodDB.filter(function(f) { return f.id !== id; });
       fbSaveFoodDB();
       populateFoodCategories();
