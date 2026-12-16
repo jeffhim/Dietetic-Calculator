@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.48</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.49</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -1391,48 +1391,16 @@
         <div class="input-group"><label class="input-label">Zinc (mg)</label><input type="number" class="input-field" id="ns-zinc" placeholder="--" step="any"></div>
         <div class="input-group"><label class="input-label">Chloride (mg)</label><input type="number" class="input-field" id="ns-chloride" placeholder="--" step="any"></div>
       </div>
-      <div class="input-group">
-        <label class="input-label">Product form</label>
-        <div style="display:flex;gap:0;border-radius:10px;overflow:hidden;border:1.5px solid var(--border-color);">
-          <button type="button" id="fm-form-rtd" class="ns-unit-btn active" onclick="setMilkFormType('fm','rtd')" style="flex:1;padding:9px 8px;font-size:13px;font-weight:600;border:none;cursor:pointer;">RTD (liquid)</button>
-          <button type="button" id="fm-form-pow" class="ns-unit-btn" onclick="setMilkFormType('fm','pow')" style="flex:1;padding:9px 8px;font-size:13px;font-weight:600;border:none;cursor:pointer;">Powder</button>
-        </div>
-      </div>
-      <div id="fm-rtd-fields">
+      <div id="ns-prep-section" style="display:none;">
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Preparation</div>
         <div class="input-group">
-          <label class="input-label">Volume per bottle / pack (mL)</label>
-          <input type="number" class="input-field" id="fm-bottle-vol" placeholder="e.g. 200" step="any">
-        </div>
-      </div>
-      <div id="fm-pow-fields" style="display:none;">
-        <div class="input-row">
-          <div class="input-group">
-            <label class="input-label">Powder per serve (g, reference only)</label>
-            <input type="number" class="input-field" id="fm-powder-g" placeholder="e.g. 55" step="any">
+          <label class="input-label">Dilution (powder to water)</label>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <input type="number" class="input-field" id="ns-dilution-scoops" placeholder="xx" step="any" style="width: 60px; text-align: center;">
+            <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary); white-space: nowrap;">scoop :</span>
+            <input type="number" class="input-field" id="ns-dilution-water" placeholder="xx" step="any" style="width: 70px; text-align: center;">
+            <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary); white-space: nowrap;">mL water</span>
           </div>
-          <div class="input-group">
-            <label class="input-label">Reconstituted vol / serve (mL)</label>
-            <input type="number" class="input-field" id="fm-serve-vol" placeholder="e.g. 230" step="any">
-          </div>
-        </div>
-      </div>
-      <div class="input-group">
-        <label class="input-label">Nutrition values are for</label>
-        <div style="display:flex;gap:0;border-radius:10px;overflow:hidden;border:1.5px solid var(--border-color);">
-          <button type="button" id="fm-basis-per100ml" class="ns-unit-btn active" onclick="setMilkNutrientBasis('fm','per100ml')" style="flex:1;padding:9px 8px;font-size:12px;font-weight:600;border:none;cursor:pointer;">Per 100 mL</button>
-          <button type="button" id="fm-basis-perunit" class="ns-unit-btn" onclick="setMilkNutrientBasis('fm','perunit')" style="flex:1;padding:9px 8px;font-size:12px;font-weight:600;border:none;cursor:pointer;">Per bottle</button>
-        </div>
-        <div style="font-size:11px;color:var(--text-secondary);margin-top:6px;" id="fm-basis-hint">Enter nutrients per 100 mL of the drink.</div>
-        <div id="fm-per100-preview" style="display:none;font-size:11px;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(244,114,182,0.12);color:var(--text-primary);"></div>
-      </div>
-      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Preparation</div>
-      <div class="input-group">
-        <label class="input-label">Dilution (powder to water)</label>
-        <div style="display: flex; align-items: center; gap: 6px;">
-          <input type="number" class="input-field" id="ns-dilution-scoops" placeholder="xx" step="any" style="width: 60px; text-align: center;">
-          <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary); white-space: nowrap;">scoop :</span>
-          <input type="number" class="input-field" id="ns-dilution-water" placeholder="xx" step="any" style="width: 70px; text-align: center;">
-          <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary); white-space: nowrap;">mL water</span>
         </div>
       </div>
       <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Notes</div>
@@ -1485,6 +1453,41 @@
           <option value="Other">Other</option>
         </select>
         <input type="text" class="input-field" id="fm-category-custom" placeholder="Or type custom category..." style="margin-top: 6px; font-size: 13px;">
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Product form</label>
+        <div style="display:flex;gap:0;border-radius:10px;overflow:hidden;border:1.5px solid var(--border-color);">
+          <button type="button" id="fm-form-rtd" class="ns-unit-btn active" onclick="setMilkFormType('fm','rtd')" style="flex:1;padding:9px 8px;font-size:13px;font-weight:600;border:none;cursor:pointer;">RTD (liquid)</button>
+          <button type="button" id="fm-form-pow" class="ns-unit-btn" onclick="setMilkFormType('fm','pow')" style="flex:1;padding:9px 8px;font-size:13px;font-weight:600;border:none;cursor:pointer;">Powder</button>
+        </div>
+      </div>
+      <div id="fm-rtd-fields">
+        <div class="input-group">
+          <label class="input-label">Volume per bottle / pack (mL)</label>
+          <input type="number" class="input-field" id="fm-bottle-vol" placeholder="e.g. 200" step="any">
+        </div>
+      </div>
+      <div id="fm-pow-fields" style="display:none;">
+        <div class="input-row">
+          <div class="input-group">
+            <label class="input-label">Powder per serve (g, reference only)</label>
+            <input type="number" class="input-field" id="fm-powder-g" placeholder="e.g. 55" step="any">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Reconstituted vol / serve (mL)</label>
+            <input type="number" class="input-field" id="fm-serve-vol" placeholder="e.g. 230" step="any">
+          </div>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Nutrition values are for</label>
+        <div style="display:flex;gap:0;border-radius:10px;overflow:hidden;border:1.5px solid var(--border-color);">
+          <button type="button" id="fm-basis-per100ml" class="ns-unit-btn active" onclick="setMilkNutrientBasis('fm','per100ml')" style="flex:1;padding:9px 8px;font-size:12px;font-weight:600;border:none;cursor:pointer;">Per 100 mL</button>
+          <button type="button" id="fm-basis-perunit" class="ns-unit-btn" onclick="setMilkNutrientBasis('fm','perunit')" style="flex:1;padding:9px 8px;font-size:12px;font-weight:600;border:none;cursor:pointer;">Per bottle</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:6px;" id="fm-basis-hint">Enter nutrients per 100 mL of the drink.</div>
+        <div id="fm-per100-preview" style="display:none;font-size:11px;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(244,114,182,0.12);color:var(--text-primary);"></div>
       </div>
       <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--pink); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);" id="fm-section-macro">Per 100 mL (all optional)</div>
       <div class="input-row">
@@ -1557,6 +1560,7 @@
         <div class="input-group"><label class="input-label">Zinc (mg)</label><input type="number" class="input-field" id="fm-zinc" placeholder="--" step="any"></div>
         <div class="input-group"><label class="input-label">Chloride (mg)</label><input type="number" class="input-field" id="fm-chloride" placeholder="--" step="any"></div>
       </div>
+      <div id="fm-prep-section" style="display:none;">
       <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Preparation</div>
       <div class="input-row">
         <div class="input-group"><label class="input-label">Scoop Weight (g)</label><input type="number" class="input-field" id="fm-scoopWeight" placeholder="e.g. 4.5" step="any"></div>
@@ -1570,6 +1574,7 @@
           </div>
         </div>
       </div>
+      </div><!-- /fm-prep-section -->
       <div class="input-group" style="margin-top: 6px;">
         <label class="input-label">Remarks</label>
         <textarea class="input-field" id="fm-notes" rows="2" placeholder="Any extra notes..." style="resize: vertical; min-height: 48px;"></textarea>
@@ -5294,6 +5299,8 @@ function fbToggleAuth() {
       var powF = document.getElementById(prefix + '-pow-fields');
       if (rtdF) rtdF.style.display = (formType === 'rtd') ? '' : 'none';
       if (powF) powF.style.display = (formType === 'pow') ? '' : 'none';
+      var prep = document.getElementById(prefix + '-prep-section');
+      if (prep) prep.style.display = (formType === 'pow') ? '' : 'none';
       var basisBtn = document.getElementById(prefix + '-basis-perunit');
       if (basisBtn) basisBtn.textContent = (formType === 'pow') ? 'Per serve' : 'Per bottle';
       updateMilkBasisLabels(prefix);
