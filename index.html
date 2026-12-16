@@ -322,7 +322,7 @@
     .nutrient-item { text-align: center; padding: 12px 8px; background: var(--bg-secondary); border-radius: 10px; }
     .nutrient-value { font-size: 18px; font-weight: 700; color: var(--success); }
     .nutrient-name { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-    .modal-overlay { z-index: 100050; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100050; padding: 20px; }
     .modal-overlay.active { display: flex; }
     .modal { background: var(--bg-secondary); border-radius: 24px; padding: 24px; width: 100%; max-width: 400px; max-height: 80vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.46</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.47</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -1873,6 +1873,7 @@
       <div class="input-group">
         <label class="input-label">Category</label>
         <select class="input-field" id="food-m-cat"></select>
+        <input type="text" class="input-field" id="food-m-cat-custom" placeholder="Or type a new category..." style="margin-top:6px;font-size:13px;">
       </div>
       <div class="input-group">
         <label class="input-label">Food Name</label>
@@ -8787,13 +8788,23 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     // Build modal category select dynamically
     function buildFoodModalCatSelect(selectedVal) {
       var sel = document.getElementById('food-m-cat');
+      if (!sel) return;
       sel.innerHTML = '';
-      FOOD_CATEGORIES.forEach(function(c) {
+      var opt0 = document.createElement('option');
+      opt0.value = '';
+      opt0.textContent = FOOD_CATEGORIES.length ? '-- Select category --' : '-- Type category below --';
+      sel.appendChild(opt0);
+      (FOOD_CATEGORIES || []).forEach(function(c) {
         var opt = document.createElement('option');
         opt.value = c; opt.textContent = c;
         if (c === selectedVal) opt.selected = true;
         sel.appendChild(opt);
       });
+      if (selectedVal && FOOD_CATEGORIES.indexOf(selectedVal) === -1) {
+        var optN = document.createElement('option');
+        optN.value = selectedVal; optN.textContent = selectedVal; optN.selected = true;
+        sel.appendChild(optN);
+      }
     }
 
     // Build modal texture checkboxes dynamically
@@ -8994,6 +9005,8 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
       // Clear fields
       document.getElementById('food-m-name').value = '';
       document.getElementById('food-m-portion').value = '';
+      var catCustomEl = document.getElementById('food-m-cat-custom');
+      if (catCustomEl) catCustomEl.value = '';
       ['wt','kcal','pro','fat','cho','fib','na','k','p'].forEach(function(f) { document.getElementById('food-m-' + f).value = ''; });
 
       if (foodEditId) {
@@ -9044,48 +9057,87 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     }
 
     function saveFoodItem() {
-      var name = document.getElementById('food-m-name').value.trim();
-      if (!name) { document.getElementById('food-m-name').style.borderColor = 'var(--danger)'; return; }
-      document.getElementById('food-m-name').style.borderColor = '';
+      try {
+        if (!guardEditAccess('Saving food')) return;
+        var nameEl = document.getElementById('food-m-name');
+        var name = nameEl ? nameEl.value.trim() : '';
+        if (!name) {
+          if (nameEl) nameEl.style.borderColor = 'var(--danger)';
+          alert('Please enter a food name.');
+          return;
+        }
+        if (nameEl) nameEl.style.borderColor = '';
 
-      var cat = document.getElementById('food-m-cat').value;
-      var portion = document.getElementById('food-m-portion').value.trim();
-      var wt = parseFloat(document.getElementById('food-m-wt').value) || 0;
-      var kcal = parseFloat(document.getElementById('food-m-kcal').value) || 0;
-      var pro = parseFloat(document.getElementById('food-m-pro').value) || 0;
-      var fat = parseFloat(document.getElementById('food-m-fat').value) || 0;
-      var cho = parseFloat(document.getElementById('food-m-cho').value) || 0;
-      var fib = parseFloat(document.getElementById('food-m-fib').value) || 0;
-      var na = parseFloat(document.getElementById('food-m-na').value) || 0;
-      var k = parseFloat(document.getElementById('food-m-k').value) || 0;
-      var p = parseFloat(document.getElementById('food-m-p').value) || 0;
+        var catEl = document.getElementById('food-m-cat');
+        var catCustom = document.getElementById('food-m-cat-custom');
+        var cat = (catCustom && catCustom.value.trim()) || (catEl ? catEl.value : '') || 'Uncategorized';
+        // If new category typed, add to list
+        if (cat && FOOD_CATEGORIES.indexOf(cat) === -1) {
+          FOOD_CATEGORIES.push(cat);
+          try { saveFoodOptions(); } catch (e0) {}
+        }
+        var portion = (document.getElementById('food-m-portion') || {}).value || '';
+        portion = String(portion).trim();
+        function num(id) {
+          var el = document.getElementById(id);
+          if (!el) return 0;
+          var v = parseFloat(el.value);
+          return isNaN(v) ? 0 : v;
+        }
+        var wt = num('food-m-wt'), kcal = num('food-m-kcal'), pro = num('food-m-pro');
+        var fat = num('food-m-fat'), cho = num('food-m-cho'), fib = num('food-m-fib');
+        var na = num('food-m-na'), k = num('food-m-k'), p = num('food-m-p');
 
-      var texture = [];
-      document.querySelectorAll('#food-m-texture input:checked').forEach(function(cb) { texture.push(cb.value); });
-      var diet = [];
-      document.querySelectorAll('#food-m-diet input:checked').forEach(function(cb) { diet.push(cb.value); });
-      var allergen = [];
-      document.querySelectorAll('#food-m-allergen input:checked').forEach(function(cb) { allergen.push(cb.value); });
+        var texture = [], diet = [], allergen = [];
+        document.querySelectorAll('#food-m-texture input:checked').forEach(function(cb) { texture.push(cb.value); });
+        document.querySelectorAll('#food-m-diet input:checked').forEach(function(cb) { diet.push(cb.value); });
+        document.querySelectorAll('#food-m-allergen input:checked').forEach(function(cb) { allergen.push(cb.value); });
 
-      var item = { id: foodEditId || tmhFoodNextId++, cat: cat, name: name, portion: portion, wt: wt, kcal: kcal, pro: pro, fat: fat, cho: cho, fib: fib, na: na, k: k, p: p, texture: texture, diet: diet, allergen: allergen };
+        if (typeof tmhFoodNextId !== 'number' || !tmhFoodNextId || tmhFoodNextId < 1) {
+          var maxId = 0;
+          (tmhFoodDB || []).forEach(function(f) { if (f && f.id > maxId) maxId = f.id; });
+          tmhFoodNextId = maxId + 1;
+        }
 
-      if (foodEditId) {
-        var idx = tmhFoodDB.findIndex(function(f) { return f.id === foodEditId; });
-        if (idx !== -1) tmhFoodDB[idx] = item;
-      } else {
-        tmhFoodDB.push(item);
+        var item = {
+          id: foodEditId || tmhFoodNextId++,
+          cat: cat, name: name, portion: portion,
+          wt: wt, kcal: kcal, pro: pro, fat: fat, cho: cho, fib: fib, na: na, k: k, p: p,
+          texture: texture, diet: diet, allergen: allergen
+        };
+
+        if (!Array.isArray(tmhFoodDB)) tmhFoodDB = [];
+        if (foodEditId) {
+          var idx = tmhFoodDB.findIndex(function(f) { return f.id === foodEditId; });
+          if (idx !== -1) tmhFoodDB[idx] = item;
+          else tmhFoodDB.push(item);
+        } else {
+          tmhFoodDB.push(item);
+        }
+
+        fbSaveFoodDB();
+        closeFoodModal();
+
+        try { populateFoodCategories(); } catch (e1) { console.log(e1); }
+        try {
+          var catSel = document.getElementById('food-category');
+          if (catSel) {
+            catSel.value = cat;
+            onFoodCategoryChange();
+          }
+        } catch (e2) { console.log(e2); }
+        try {
+          var itemSel = document.getElementById('food-item');
+          if (itemSel) itemSel.value = String(item.id);
+          if (typeof displayFoodDetail === 'function') displayFoodDetail(item);
+        } catch (e3) { console.log(e3); }
+        try { renderFoodManageList(); } catch (e4) { console.log(e4); }
+
+        alert('Saved: ' + name + (cat ? ' (' + cat + ')' : ''));
+      } catch (err) {
+        console.log('saveFoodItem error', err);
+        alert('Save failed: ' + (err && err.message ? err.message : err));
       }
-
-      fbSaveFoodDB();
-      populateFoodCategories();
-      onFoodCategoryChange();
-      renderFoodManageList();
-      closeFoodModal();
-      // Show the newly saved item
-      document.getElementById('food-category').value = cat;
-      onFoodCategoryChange();
-      document.getElementById('food-item').value = String(item.id);
-      displayFoodDetail(item);
     }
 
     // --- Delete food (custom confirm) ---
@@ -9114,8 +9166,14 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     // --- Firebase: Food CRUD ---
     function fbSaveFoodDB() {
       localSave('tmhFoodDB', { items: tmhFoodDB, nextId: tmhFoodNextId });
-      if (!fbReady || !fbDataLoaded) return;
-      fbDb.ref('tmhFoodDB').set({ items: tmhFoodDB, nextId: tmhFoodNextId });
+      if (!fbReady || !fbDataLoaded || !fbDb) return;
+      if (!fbCanEdit) {
+        console.log('fbSaveFoodDB: local only (view-only user)');
+        return;
+      }
+      fbDb.ref('tmhFoodDB').set({ items: tmhFoodDB, nextId: tmhFoodNextId })
+        .then(function() { console.log('tmhFoodDB saved to Firebase, count=' + tmhFoodDB.length); })
+        .catch(function(e) { console.log('tmhFoodDB Firebase save error', e); alert('Saved on this device, but Firebase failed: ' + (e.message || e)); });
     }
 
     function fbLoadFoodDB(callback) {
