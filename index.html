@@ -155,7 +155,8 @@
     .tab-content { display: none; padding: 20px; animation: fadeIn 0.3s ease; }
     .tab-content.active { display: block; }
     /* Hide edit controls when not signed in */
-    body:not(.signed-in) .auth-only { display: none !important; }
+    body:not(.can-edit) .auth-only { display: none !important; }
+    body.is-viewer .viewer-hide { display: none !important; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .card { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); }
     .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -341,9 +342,10 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.41</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.45</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
+      <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
       <button type="button" id="fb-auth-btn" style="background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;">
         <i class="fas fa-user-circle" style="font-size:13px;"></i>
         <span id="fb-auth-label">Sign in</span>
@@ -834,7 +836,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
       <span style="font-size: 16px; font-weight: 700;">Tube Feed Calculation</span>
       <div style="display: flex; gap: 6px;">
-        <button class="supp-add-btn" onclick="openCatManager('supp')" style="background: var(--bg-tertiary); color: var(--text-primary);"><i class="fas fa-tags" style="font-size: 10px;"></i> Cat</button>
+        <button type="button" class="supp-add-btn auth-only" onclick="openCatManager('supp')" style="background: var(--bg-tertiary); color: var(--text-primary);"><i class="fas fa-tags" style="font-size: 10px;"></i> Cat</button>
         <button class="supp-add-btn" onclick="showMilkDataDiagnosis()" style="background: var(--bg-tertiary); color: var(--text-primary);" title="Check unit types"><i class="fas fa-stethoscope" style="font-size: 10px;"></i> Check</button>
         <button class="supp-add-btn auth-only" onclick="toggleSuppManage()" style="background: var(--bg-tertiary); color: var(--text-primary);"><i class="fas fa-cog" style="font-size: 10px;"></i> Manage</button>
         <button class="supp-add-btn auth-only" onclick="openSuppModal('add')"><i class="fas fa-plus" style="font-size: 10px;"></i> New</button>
@@ -981,7 +983,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
       <span style="font-size: 16px; font-weight: 700;">Paediatric Milk</span>
       <div style="display: flex; gap: 6px;">
-        <button class="supp-add-btn" onclick="openCatManager('ped')" style="background: var(--bg-tertiary); color: var(--text-primary);"><i class="fas fa-tags" style="font-size: 10px;"></i> Cat</button>
+        <button type="button" class="supp-add-btn auth-only" onclick="openCatManager('ped')" style="background: var(--bg-tertiary); color: var(--text-primary);"><i class="fas fa-tags" style="font-size: 10px;"></i> Cat</button>
         <button class="supp-add-btn auth-only" onclick="toggleFormulaManage()" style="background: var(--bg-tertiary); color: var(--text-primary);"><i class="fas fa-cog" style="font-size: 10px;"></i> Manage</button>
         <button class="supp-add-btn auth-only" onclick="openFormulaModal('add')"><i class="fas fa-plus" style="font-size: 10px;"></i> New</button>
       </div>
@@ -1285,15 +1287,38 @@
         <input type="text" class="input-field" id="ns-category-custom" placeholder="Or type custom category..." style="margin-top: 6px; font-size: 13px;">
       </div>
       <div class="input-group">
-        <label class="input-label">Nutrition Data Based On</label>
-        <div style="display: flex; gap: 0; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border-color);">
-          <button type="button" id="ns-unit-per100ml" class="ns-unit-btn active" onclick="setSuppUnitType('per100ml')" style="flex: 1; padding: 9px 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s;">Per 100 mL</button>
-          <button type="button" id="ns-unit-persachet" class="ns-unit-btn" onclick="setSuppUnitType('persachet')" style="flex: 1; padding: 9px 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s;">Per Sachet / Pack</button>
+        <label class="input-label">Product form</label>
+        <div style="display:flex;gap:0;border-radius:10px;overflow:hidden;border:1.5px solid var(--border-color);">
+          <button type="button" id="ns-form-rtd" class="ns-unit-btn active" onclick="setMilkFormType('ns','rtd')" style="flex:1;padding:9px 8px;font-size:13px;font-weight:600;border:none;cursor:pointer;">RTD (liquid)</button>
+          <button type="button" id="ns-form-pow" class="ns-unit-btn" onclick="setMilkFormType('ns','pow')" style="flex:1;padding:9px 8px;font-size:13px;font-weight:600;border:none;cursor:pointer;">Powder</button>
         </div>
       </div>
-      <div class="input-group" id="ns-sachet-size-group" style="display: none;">
-        <label class="input-label">Volume per Sachet / Pack (mL when reconstituted)</label>
-        <input type="number" class="input-field" id="ns-sachet-size" placeholder="e.g. 250" step="any">
+      <div id="ns-rtd-fields">
+        <div class="input-group">
+          <label class="input-label">Volume per bottle / pack (mL)</label>
+          <input type="number" class="input-field" id="ns-bottle-vol" placeholder="e.g. 200" step="any">
+        </div>
+      </div>
+      <div id="ns-pow-fields" style="display:none;">
+        <div class="input-row">
+          <div class="input-group">
+            <label class="input-label">Powder per serve (g, reference only)</label>
+            <input type="number" class="input-field" id="ns-powder-g" placeholder="e.g. 55" step="any">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Reconstituted vol / serve (mL)</label>
+            <input type="number" class="input-field" id="ns-serve-vol" placeholder="e.g. 230" step="any">
+          </div>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Nutrition values are for</label>
+        <div style="display:flex;gap:0;border-radius:10px;overflow:hidden;border:1.5px solid var(--border-color);">
+          <button type="button" id="ns-basis-per100ml" class="ns-unit-btn active" onclick="setMilkNutrientBasis('ns','per100ml')" style="flex:1;padding:9px 8px;font-size:12px;font-weight:600;border:none;cursor:pointer;">Per 100 mL</button>
+          <button type="button" id="ns-basis-perunit" class="ns-unit-btn" onclick="setMilkNutrientBasis('ns','perunit')" style="flex:1;padding:9px 8px;font-size:12px;font-weight:600;border:none;cursor:pointer;">Per bottle</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:6px;" id="ns-basis-hint">Enter nutrients per 100 mL of the drink.</div>
+        <div id="ns-per100-preview" style="display:none;font-size:11px;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(244,114,182,0.12);color:var(--text-primary);"></div>
       </div>
       <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);" id="ns-section-macro">Per 100 mL (all optional)</div>
       <div class="input-row">
@@ -1366,6 +1391,40 @@
         <div class="input-group"><label class="input-label">Zinc (mg)</label><input type="number" class="input-field" id="ns-zinc" placeholder="--" step="any"></div>
         <div class="input-group"><label class="input-label">Chloride (mg)</label><input type="number" class="input-field" id="ns-chloride" placeholder="--" step="any"></div>
       </div>
+      <div class="input-group">
+        <label class="input-label">Product form</label>
+        <div style="display:flex;gap:0;border-radius:10px;overflow:hidden;border:1.5px solid var(--border-color);">
+          <button type="button" id="fm-form-rtd" class="ns-unit-btn active" onclick="setMilkFormType('fm','rtd')" style="flex:1;padding:9px 8px;font-size:13px;font-weight:600;border:none;cursor:pointer;">RTD (liquid)</button>
+          <button type="button" id="fm-form-pow" class="ns-unit-btn" onclick="setMilkFormType('fm','pow')" style="flex:1;padding:9px 8px;font-size:13px;font-weight:600;border:none;cursor:pointer;">Powder</button>
+        </div>
+      </div>
+      <div id="fm-rtd-fields">
+        <div class="input-group">
+          <label class="input-label">Volume per bottle / pack (mL)</label>
+          <input type="number" class="input-field" id="fm-bottle-vol" placeholder="e.g. 200" step="any">
+        </div>
+      </div>
+      <div id="fm-pow-fields" style="display:none;">
+        <div class="input-row">
+          <div class="input-group">
+            <label class="input-label">Powder per serve (g, reference only)</label>
+            <input type="number" class="input-field" id="fm-powder-g" placeholder="e.g. 55" step="any">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Reconstituted vol / serve (mL)</label>
+            <input type="number" class="input-field" id="fm-serve-vol" placeholder="e.g. 230" step="any">
+          </div>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Nutrition values are for</label>
+        <div style="display:flex;gap:0;border-radius:10px;overflow:hidden;border:1.5px solid var(--border-color);">
+          <button type="button" id="fm-basis-per100ml" class="ns-unit-btn active" onclick="setMilkNutrientBasis('fm','per100ml')" style="flex:1;padding:9px 8px;font-size:12px;font-weight:600;border:none;cursor:pointer;">Per 100 mL</button>
+          <button type="button" id="fm-basis-perunit" class="ns-unit-btn" onclick="setMilkNutrientBasis('fm','perunit')" style="flex:1;padding:9px 8px;font-size:12px;font-weight:600;border:none;cursor:pointer;">Per bottle</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:6px;" id="fm-basis-hint">Enter nutrients per 100 mL of the drink.</div>
+        <div id="fm-per100-preview" style="display:none;font-size:11px;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(244,114,182,0.12);color:var(--text-primary);"></div>
+      </div>
       <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Preparation</div>
       <div class="input-group">
         <label class="input-label">Dilution (powder to water)</label>
@@ -1427,7 +1486,7 @@
         </select>
         <input type="text" class="input-field" id="fm-category-custom" placeholder="Or type custom category..." style="margin-top: 6px; font-size: 13px;">
       </div>
-      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--pink); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Per 100 mL (all optional)</div>
+      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--pink); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);" id="fm-section-macro">Per 100 mL (all optional)</div>
       <div class="input-row">
         <div class="input-group"><label class="input-label">Energy (kcal)</label><input type="number" class="input-field" id="fm-kcal" placeholder="--" step="any"></div>
         <div class="input-group"><label class="input-label">Protein (g)</label><input type="number" class="input-field" id="fm-protein" placeholder="--" step="any"></div>
@@ -1448,7 +1507,7 @@
         <div class="input-group"><label class="input-label">Ca (mg)</label><input type="number" class="input-field" id="fm-ca" placeholder="--" step="any"></div>
         <div class="input-group"><label class="input-label">Water (mL)</label><input type="number" class="input-field" id="fm-water" placeholder="--" step="any"></div>
       </div>
-      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--purple); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Vitamins (per 100 mL)</div>
+      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--purple); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);" id="fm-section-vitamins">Vitamins (per 100 mL)</div>
       <div class="input-row">
         <div class="input-group"><label class="input-label">Vit A (mcg RE)</label><input type="number" class="input-field" id="fm-vitA" placeholder="--" step="any"></div>
         <div class="input-group"><label class="input-label">Vit D (mcg)</label><input type="number" class="input-field" id="fm-vitD" placeholder="--" step="any"></div>
@@ -1477,7 +1536,7 @@
         <div class="input-group"><label class="input-label">Biotin (mcg)</label><input type="number" class="input-field" id="fm-biotin" placeholder="--" step="any"></div>
         <div class="input-group"><label class="input-label">Choline (mg)</label><input type="number" class="input-field" id="fm-choline" placeholder="--" step="any"></div>
       </div>
-      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--teal); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Minerals (per 100 mL)</div>
+      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--teal); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);" id="fm-section-minerals">Minerals (per 100 mL)</div>
       <div class="input-row">
         <div class="input-group"><label class="input-label">Chromium (mcg)</label><input type="number" class="input-field" id="fm-chromium" placeholder="--" step="any"></div>
         <div class="input-group"><label class="input-label">Copper (mg)</label><input type="number" class="input-field" id="fm-copper" placeholder="--" step="any"></div>
@@ -2686,6 +2745,8 @@
     let fbReady = false;
     let fbDataLoaded = false; // Guard: true only after Firebase data fully loaded — prevents saving hardcoded defaults over real data
     let fbUser = null;
+    let fbRole = null; // 'admin' | 'viewer' | null
+    let fbCanEdit = false;
 
     // Initialize Firebase (only if config is filled in)
 
@@ -2769,15 +2830,25 @@
             console.log('Firebase: signed in as ' + user.email + ' (UID: ' + user.uid + ')');
             btn.title = 'UID: ' + user.uid;
             btn.setAttribute('data-uid', user.uid);
-            fbLoadAllData();
+            resolveAccessRole(user, function() {
+              applyAccessUi();
+              fbLoadAllData();
+              try { renderStockList(); } catch (eR) {}
+            });
           } else {
             label.textContent = 'Sign in';
             btn.style.background = 'rgba(255,255,255,0.25)';
             document.body.classList.remove('signed-in');
+            document.body.classList.remove('can-edit');
+            document.body.classList.remove('is-viewer');
+            document.body.classList.remove('is-admin');
             fbReady = false;
+            fbRole = null;
+            fbCanEdit = false;
             console.log('Firebase: signed out / no session');
+            applyAccessUi();
+            try { renderStockList(); } catch (eR) {}
           }
-          try { renderStockList(); } catch (eR) {}
         });
       } catch (e) {
         console.log('Firebase init error: ' + e.message);
@@ -2791,7 +2862,146 @@
     }
 
     // Google sign-in / sign-out toggle
-    function fbToggleAuth() {
+    
+    function normalizeEmail(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+    function emailKey(email) {
+      return normalizeEmail(email).replace(/[.#$\[\]\/]/g, '_');
+    }
+    function applyAccessUi() {
+      document.body.classList.toggle('can-edit', !!fbCanEdit);
+      document.body.classList.toggle('is-viewer', fbRole === 'viewer');
+      document.body.classList.toggle('is-admin', fbRole === 'admin');
+      var usersBtn = document.getElementById('fb-users-btn');
+      if (usersBtn) usersBtn.style.display = (fbRole === 'admin') ? 'flex' : 'none';
+    }
+    function resolveAccessRole(user, done) {
+      fbRole = null;
+      fbCanEdit = false;
+      if (!user || !fbDb) { if (done) done(); return; }
+      var myEmail = normalizeEmail(user.email);
+      fbDb.ref('access').once('value').then(function(snap) {
+        var access = snap.val() || {};
+        var admins = access.admins || {};
+        var viewers = access.viewerEmails || {};
+        var adminUids = Object.keys(admins).filter(function(k) { return !!admins[k]; });
+        if (adminUids.length === 0) {
+          fbDb.ref('access/admins/' + user.uid).set({
+            email: myEmail,
+            displayName: user.displayName || '',
+            createdAt: new Date().toISOString()
+          }).then(function() {
+            fbRole = 'admin';
+            fbCanEdit = true;
+            console.log('Access: bootstrapped as first admin');
+            if (done) done();
+          }).catch(function(e) {
+            console.log('Access bootstrap failed', e);
+            fbRole = 'admin';
+            fbCanEdit = true;
+            if (done) done();
+          });
+          return;
+        }
+        if (admins[user.uid]) {
+          fbRole = 'admin';
+          fbCanEdit = true;
+        } else {
+          var key = emailKey(myEmail);
+          if (viewers[key]) {
+            fbRole = 'viewer';
+            fbCanEdit = false;
+            try { fbDb.ref('access/viewerEmails/' + key + '/uid').set(user.uid); } catch (e) {}
+          } else {
+            fbRole = null;
+            fbCanEdit = false;
+            console.log('Access: signed in but not admin or viewer');
+          }
+        }
+        console.log('Access role:', fbRole, 'canEdit:', fbCanEdit);
+        if (done) done();
+      }).catch(function(e) {
+        console.log('Access load error', e);
+        fbRole = 'admin';
+        fbCanEdit = true;
+        if (done) done();
+      });
+    }
+    function openUserAccessManager() {
+      if (fbRole !== 'admin') { alert('Only the admin can manage users.'); return; }
+      var old = document.getElementById('user-access-overlay');
+      if (old) old.remove();
+      var overlay = document.createElement('div');
+      overlay.id = 'user-access-overlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:100090;background:rgba(0,0,0,0.45);display:flex;align-items:flex-end;justify-content:center;';
+      overlay.onclick = function(e) { if (e.target === overlay) overlay.remove(); };
+      overlay.innerHTML =
+        '<div style="background:var(--bg-secondary);width:100%;max-width:440px;max-height:75vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+        '<strong style="font-size:15px;">Viewer access</strong>' +
+        '<button type="button" onclick="document.getElementById(\'user-access-overlay\').remove()" style="border:none;background:var(--bg-tertiary);width:32px;height:32px;border-radius:50%;cursor:pointer;">✕</button></div>' +
+        '<p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">Add a Gmail. They can sign in, view shared data and use calculators, but cannot add/edit/delete milk or food products.</p>' +
+        '<div style="display:flex;gap:8px;margin-bottom:12px;">' +
+        '<input type="email" id="viewer-email-input" class="input-field" placeholder="colleague@gmail.com" style="flex:1;">' +
+        '<button type="button" class="btn btn-primary" style="width:auto;padding:10px 14px;" onclick="addViewerEmail()">Add</button></div>' +
+        '<div id="viewer-email-list" style="font-size:13px;"></div></div>';
+      document.body.appendChild(overlay);
+      renderViewerEmailList();
+    }
+    function renderViewerEmailList() {
+      var list = document.getElementById('viewer-email-list');
+      if (!list || !fbDb) return;
+      list.innerHTML = '<div style="color:var(--text-secondary);font-size:12px;">Loading…</div>';
+      fbDb.ref('access/viewerEmails').once('value').then(function(snap) {
+        var data = snap.val() || {};
+        var keys = Object.keys(data);
+        if (!keys.length) {
+          list.innerHTML = '<div style="color:var(--text-secondary);padding:8px 0;">No viewers yet.</div>';
+          return;
+        }
+        list.innerHTML = keys.map(function(k) {
+          var row = data[k] || {};
+          var email = row.email || k;
+          var safe = String(email).replace(/</g, '&lt;');
+          var keySafe = String(k).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--border-color);">' +
+            '<div><div style="font-weight:600;">' + safe + '</div><div style="font-size:11px;color:var(--text-secondary);">Viewer (read-only)</div></div>' +
+            '<button type="button" onclick="removeViewerEmail(\'' + keySafe + '\')" style="border:none;background:none;color:#ef4444;cursor:pointer;padding:6px 8px;"><i class="fas fa-times"></i></button></div>';
+        }).join('');
+      }).catch(function(e) {
+        list.innerHTML = '<div style="color:#ef4444;">Failed to load: ' + (e.message || e) + '</div>';
+      });
+    }
+    function addViewerEmail() {
+      if (fbRole !== 'admin' || !fbDb || !fbUser) return;
+      var input = document.getElementById('viewer-email-input');
+      var email = normalizeEmail(input && input.value);
+      if (!email || email.indexOf('@') < 0) { alert('Enter a valid email'); return; }
+      var key = emailKey(email);
+      fbDb.ref('access/viewerEmails/' + key).set({
+        email: email,
+        addedBy: fbUser.uid,
+        addedByEmail: normalizeEmail(fbUser.email),
+        addedAt: new Date().toISOString()
+      }).then(function() {
+        if (input) input.value = '';
+        renderViewerEmailList();
+      }).catch(function(e) { alert('Could not add viewer: ' + (e.message || e)); });
+    }
+    function removeViewerEmail(key) {
+      if (fbRole !== 'admin' || !fbDb) return;
+      if (!confirm('Remove this viewer?')) return;
+      fbDb.ref('access/viewerEmails/' + key).remove().then(renderViewerEmailList)
+        .catch(function(e) { alert(e.message || e); });
+    }
+    function guardEditAccess(actionName) {
+      if (fbCanEdit) return true;
+      alert((actionName || 'This action') + ' is only available to the admin. You have view-only access.');
+      return false;
+    }
+
+function fbToggleAuth() {
       try { console.log("[auth] fbToggleAuth clicked, fbAuth=", !!fbAuth, "fbUser=", !!(typeof fbUser!=="undefined"&&fbUser)); } catch(eLog) {}
       if (!fbAuth) {
         alert('Firebase Auth is not ready. Please wait a moment and try again, or check network.');
@@ -2805,6 +3015,7 @@
           '<p style="font-size:14px;font-weight:600;margin-bottom:12px;text-align:center;">' + (fbUser.displayName || fbUser.email) + '</p>' +
           '<p style="font-size:11px;color:var(--text-secondary,#666);margin-bottom:4px;">Firebase UID:</p>' +
           '<p style="font-size:11px;font-family:monospace;background:var(--bg-secondary,#f5f5f5);padding:8px;border-radius:6px;word-break:break-all;margin-bottom:14px;user-select:all;">' + fbUser.uid + '</p>' +
+          (fbRole === 'admin' ? '<button type="button" id="fb-manage-users-btn" style="width:100%;padding:10px;margin-bottom:10px;border:none;border-radius:8px;background:var(--accent,#ec4899);color:#fff;font-size:13px;cursor:pointer;">Manage viewers</button>' : '<p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;text-align:center;">' + (fbRole === 'viewer' ? 'View-only access' : '') + '</p>') +
           '<div style="display:flex;gap:8px;">' +
             '<button type="button" id="fb-copy-uid-btn" style="flex:1;padding:10px;border:1px solid var(--border,#ddd);border-radius:8px;background:var(--bg-secondary,#f5f5f5);color:var(--text-primary,#333);font-size:13px;cursor:pointer;">Copy UID</button>' +
             '<button type="button" id="fb-signout-btn" style="flex:1;padding:10px;border:none;border-radius:8px;background:#ef4444;color:#fff;font-size:13px;cursor:pointer;">Sign Out</button>' +
@@ -2822,6 +3033,8 @@
         if (outBtn) outBtn.onclick = function() {
           fbAuth.signOut().then(function() { menu.remove(); }).catch(function(e) { alert(e.message); });
         };
+        var mu = document.getElementById('fb-manage-users-btn');
+        if (mu) mu.onclick = function() { menu.remove(); openUserAccessManager(); };
         return;
       }
 
@@ -3086,11 +3299,11 @@
       var fc = backfillUpdatedAt(formulaDatabase);
       if (sc) {
         localSave('suppDB', { items: suppDB, nextId: suppNextId });
-        if (fbReady && fbDb && fbDataLoaded) fbDb.ref('supplements').set({ items: suppDB, nextId: suppNextId });
+        if (fbReady && fbDb && fbDataLoaded && fbCanEdit) fbDb.ref('supplements').set({ items: suppDB, nextId: suppNextId });
       }
       if (fc) {
         localSave('formulaDB', formulaDatabase);
-        if (fbReady && fbDb && fbDataLoaded) fbDb.ref('formulaDatabase').set(formulaDatabase);
+        if (fbReady && fbDb && fbDataLoaded && fbCanEdit) fbDb.ref('formulaDatabase').set(formulaDatabase);
       }
       if (sc || fc) console.log('Backfilled updatedAt to ' + todayDateStr() + ' for items missing a date');
     }
@@ -5060,17 +5273,143 @@
     }
 
     // === Modal for Add/Edit Supplement ===
+
+    // formType: 'rtd' | 'pow' ; nutrientBasis: 'per100ml' | 'perunit'
+    function getMilkFormType(prefix) {
+      var powBtn = document.getElementById(prefix + '-form-pow');
+      return (powBtn && powBtn.classList.contains('active')) ? 'pow' : 'rtd';
+    }
+    function getMilkNutrientBasis(prefix) {
+      var u = document.getElementById(prefix + '-basis-perunit');
+      return (u && u.classList.contains('active')) ? 'perunit' : 'per100ml';
+    }
+    function setMilkFormType(prefix, formType) {
+      var rtd = document.getElementById(prefix + '-form-rtd');
+      var pow = document.getElementById(prefix + '-form-pow');
+      if (rtd) rtd.classList.toggle('active', formType === 'rtd');
+      if (pow) pow.classList.toggle('active', formType === 'pow');
+      var rtdF = document.getElementById(prefix + '-rtd-fields');
+      var powF = document.getElementById(prefix + '-pow-fields');
+      if (rtdF) rtdF.style.display = (formType === 'rtd') ? '' : 'none';
+      if (powF) powF.style.display = (formType === 'pow') ? '' : 'none';
+      var basisBtn = document.getElementById(prefix + '-basis-perunit');
+      if (basisBtn) basisBtn.textContent = (formType === 'pow') ? 'Per serve' : 'Per bottle';
+      updateMilkBasisLabels(prefix);
+    }
+    function setMilkNutrientBasis(prefix, basis) {
+      var b100 = document.getElementById(prefix + '-basis-per100ml');
+      var bUnit = document.getElementById(prefix + '-basis-perunit');
+      if (b100) b100.classList.toggle('active', basis === 'per100ml');
+      if (bUnit) bUnit.classList.toggle('active', basis === 'perunit');
+      updateMilkBasisLabels(prefix);
+    }
+    function updateMilkBasisLabels(prefix) {
+      var formType = getMilkFormType(prefix);
+      var basis = getMilkNutrientBasis(prefix);
+      var label, hint;
+      if (basis === 'per100ml') {
+        label = 'Per 100 mL';
+        hint = (formType === 'pow')
+          ? 'Enter nutrients per 100 mL of reconstituted milk (not powder).'
+          : 'Enter nutrients per 100 mL of the ready-to-drink liquid.';
+      } else if (formType === 'pow') {
+        label = 'Per serve';
+        hint = 'Enter nutrients for one prepared serve. Scaling uses reconstituted mL only — powder grams are not used in the calculation.';
+      } else {
+        label = 'Per bottle';
+        hint = 'Enter nutrients for one whole bottle/pack (using the bottle volume above).';
+      }
+      var macro = document.getElementById(prefix + '-section-macro');
+      var vit = document.getElementById(prefix + '-section-vitamins');
+      var min = document.getElementById(prefix + '-section-minerals');
+      if (macro) macro.textContent = label + ' (all optional)';
+      if (vit) vit.textContent = 'Vitamins (' + label.toLowerCase() + ')';
+      if (min) min.textContent = 'Minerals (' + label.toLowerCase() + ')';
+      var hintEl = document.getElementById(prefix + '-basis-hint');
+      if (hintEl) hintEl.textContent = hint;
+      try { refreshNutrientBasisPreview(prefix); } catch (e) {}
+    }
+    // Back-compat alias
     function setSuppUnitType(type) {
-      document.getElementById('ns-unit-per100ml').classList.toggle('active', type === 'per100ml');
-      document.getElementById('ns-unit-persachet').classList.toggle('active', type === 'persachet');
-      document.getElementById('ns-sachet-size-group').style.display = (type === 'persachet') ? '' : 'none';
-      var label = (type === 'persachet') ? 'Per Sachet / Pack' : 'Per 100 mL';
-      document.getElementById('ns-section-macro').textContent = label + ' (all optional)';
-      document.getElementById('ns-section-vitamins').textContent = 'Vitamins (' + label.toLowerCase() + ')';
-      document.getElementById('ns-section-minerals').textContent = 'Minerals (' + label.toLowerCase() + ')';
+      if (type === 'persachet') {
+        setMilkFormType('ns', 'rtd');
+        setMilkNutrientBasis('ns', 'perunit');
+      } else {
+        setMilkFormType('ns', 'rtd');
+        setMilkNutrientBasis('ns', 'per100ml');
+      }
     }
 
+    function applyMilkFormToObject(prefix, obj) {
+      var formType = getMilkFormType(prefix);
+      var basis = getMilkNutrientBasis(prefix);
+      obj.formType = formType;
+      obj.nutrientBasis = basis;
+      if (basis === 'per100ml') {
+        obj.unitType = 'per100ml';
+      } else {
+        obj.unitType = 'persachet';
+      }
+      if (formType === 'rtd') {
+        var bv = parseFloat(document.getElementById(prefix + '-bottle-vol').value);
+        obj.bottleVol = (!isNaN(bv) && bv > 0) ? bv : 0;
+        obj.sachetSize = obj.bottleVol;
+        obj.powderG = null;
+        obj.serveVol = null;
+        if (basis === 'perunit' && !(obj.bottleVol > 0)) {
+          alert('Please enter volume per bottle (mL). Nutrients per bottle are converted using this liquid volume, not powder weight.');
+          throw new Error('missing bottle volume');
+        }
+      } else {
+        var pg = parseFloat(document.getElementById(prefix + '-powder-g').value);
+        var sv = parseFloat(document.getElementById(prefix + '-serve-vol').value);
+        obj.powderG = (!isNaN(pg) && pg > 0) ? pg : 0;
+        obj.serveVol = (!isNaN(sv) && sv > 0) ? sv : 0;
+        obj.sachetSize = obj.serveVol;
+        obj.bottleVol = null;
+        if (basis === 'perunit' && !(obj.serveVol > 0)) {
+          alert('Please enter reconstituted volume per serve (mL). Per-serve nutrients are converted to per mL using this volume — powder grams are only for reference.');
+          throw new Error('missing serve volume');
+        }
+      }
+      return obj;
+    }
+
+    function loadMilkFormFromObject(prefix, s) {
+      // Map legacy + new fields
+      var formType = s.formType || ((s.unitType === 'persachet' && !s.formType) ? 'rtd' : 'rtd');
+      // If powderG or serveVol present, prefer pow
+      if (s.formType === 'pow' || (s.powderG && s.serveVol)) formType = 'pow';
+      else formType = s.formType === 'pow' ? 'pow' : 'rtd';
+
+      var basis = s.nutrientBasis || ((s.unitType === 'persachet') ? 'perunit' : 'per100ml');
+      setMilkFormType(prefix, formType);
+      setMilkNutrientBasis(prefix, basis);
+
+      var bv = document.getElementById(prefix + '-bottle-vol');
+      var pg = document.getElementById(prefix + '-powder-g');
+      var sv = document.getElementById(prefix + '-serve-vol');
+      if (bv) bv.value = s.bottleVol || s.sachetSize || '';
+      if (pg) pg.value = s.powderG || '';
+      if (sv) sv.value = s.serveVol || (formType === 'pow' ? (s.sachetSize || '') : '');
+      if (formType === 'rtd' && bv && !bv.value && s.sachetSize) bv.value = s.sachetSize;
+    }
+
+    function wireMilkFormPreviewInputs() {
+      ['ns', 'fm'].forEach(function(prefix) {
+        ['bottle-vol', 'serve-vol', 'powder-g', 'kcal', 'protein'].forEach(function(suf) {
+          var el = document.getElementById(prefix + '-' + suf);
+          if (el && !el._previewWired) {
+            el._previewWired = true;
+            el.addEventListener('input', function() { refreshNutrientBasisPreview(prefix); });
+          }
+        });
+      });
+    }
+    wireMilkFormPreviewInputs();
+
     function openSuppModal(mode, id) {
+      if (!guardEditAccess('Editing adult milk products')) return;
       suppEditId = (mode === 'edit') ? id : null;
       document.getElementById('supp-modal-title').textContent = (mode === 'edit') ? 'Edit Supplement' : 'Add Supplement';
       // clear fields and reset unit selectors
@@ -5088,7 +5427,11 @@
       document.getElementById('ns-notes').value = '';
       // Reset unit type toggle
       setSuppUnitType('per100ml');
-      document.getElementById('ns-sachet-size').value = '';
+      var _bv = document.getElementById('ns-bottle-vol'); if (_bv) _bv.value = '';
+      var _pg = document.getElementById('ns-powder-g'); if (_pg) _pg.value = '';
+      var _sv = document.getElementById('ns-serve-vol'); if (_sv) _sv.value = '';
+      setMilkFormType('ns', 'rtd');
+      setMilkNutrientBasis('ns', 'per100ml');
       // fill if editing
       if (mode === 'edit') {
         var s = suppDB.find(function(x) { return x.id === id; });
@@ -5106,11 +5449,7 @@
           SUPP_FIELDS.forEach(function(f) { if (s[f] != null && s[f] !== '') document.getElementById('ns-' + f).value = s[f]; });
           fillDilutionFields('ns-', s.dilution);
           document.getElementById('ns-notes').value = s.notes || '';
-          // Restore unit type
-          if (s.unitType === 'persachet') {
-            setSuppUnitType('persachet');
-            if (s.sachetSize) document.getElementById('ns-sachet-size').value = s.sachetSize;
-          }
+          loadMilkFormFromObject('ns', s);
         }
       }
       document.getElementById('supp-modal').classList.add('active');
@@ -5121,13 +5460,7 @@
       var name = document.getElementById('ns-name').value.trim() || 'Unnamed Supplement';
       var category = document.getElementById('ns-category-custom').value.trim() || document.getElementById('ns-category').value || 'Other';
       var obj = { name: name, category: category, dilution: buildDilutionString('ns-'), notes: document.getElementById('ns-notes').value.trim() };
-      // Unit type: per100ml or persachet
-      var unitType = document.getElementById('ns-unit-persachet').classList.contains('active') ? 'persachet' : 'per100ml';
-      obj.unitType = unitType;
-      if (unitType === 'persachet') {
-        var sachetSize = parseFloat(document.getElementById('ns-sachet-size').value);
-        obj.sachetSize = (!isNaN(sachetSize) && sachetSize > 0) ? sachetSize : 0;
-      }
+      try { applyMilkFormToObject('ns', obj); } catch (eForm) { return; }
       SUPP_FIELDS.forEach(function(f) {
         obj[f] = getConvertedNutrientValue('ns-', f);
       });
@@ -5809,6 +6142,7 @@
     }
 
     function openFormulaModal(mode, id) {
+      if (!guardEditAccess('Editing paediatric milk products')) return;
       formulaEditId = (mode === 'edit') ? id : null;
       document.getElementById('formula-modal-title').textContent = (mode === 'edit') ? 'Edit Formula' : 'Add Formula';
       // clear
@@ -5853,6 +6187,16 @@
           document.getElementById('fm-notes').value = f.notes || '';
         }
       }
+            if (mode === 'edit' && formulaEditId != null) {
+        var _f = formulaDatabase.find(function(x){ return x.id === formulaEditId; });
+        if (_f) loadMilkFormFromObject('fm', _f);
+      } else {
+        setMilkFormType('fm', 'rtd');
+        setMilkNutrientBasis('fm', 'per100ml');
+        var _b=document.getElementById('fm-bottle-vol'); if(_b)_b.value='';
+        var _p=document.getElementById('fm-powder-g'); if(_p)_p.value='';
+        var _s=document.getElementById('fm-serve-vol'); if(_s)_s.value='';
+      }
       document.getElementById('formula-modal').classList.add('active');
     }
 
@@ -5872,6 +6216,7 @@
         dilution: buildDilutionString('fm-'),
         notes: document.getElementById('fm-notes').value.trim()
       };
+      try { applyMilkFormToObject('fm', obj); } catch (eForm) { return; }
       SUPP_FIELDS.forEach(function(f) {
         obj[f] = getConvertedNutrientValue('fm-', f);
       });
@@ -6338,19 +6683,70 @@
       document.body.insertAdjacentHTML('beforeend', html);
     }
 
+    function getProductContainerMl(product) {
+      // Volume of liquid that the entered "per bottle / per serve" nutrients refer to.
+      // Always liquid mL — never powder grams.
+      if (!product) return 0;
+      var sz = parseFloat(product.serveVol);
+      if (!isNaN(sz) && sz > 0) return sz;
+      sz = parseFloat(product.bottleVol);
+      if (!isNaN(sz) && sz > 0) return sz;
+      sz = parseFloat(product.sachetSize);
+      if (!isNaN(sz) && sz > 0) return sz;
+      return 0;
+    }
+
     function nutrientFactor(product, vol, freq, str) {
-      // product nutrients are stored as ONE set of numbers + unitType
-      // per100ml: values per 100 mL feed → scale by vol/100
-      // persachet: values per sachet/pack; sachetSize = reconstituted mL per sachet
-      //            → scale by vol/sachetSize (how many sachets in the feed volume)
+      // Feed volume is always liquid mL.
+      // If nutrients were entered per bottle/serve, convert via reconstituted volume:
+      //   nutrient_per_mL = nutrient_per_container / container_mL
+      //   total = nutrient_per_mL * vol * freq * strength
+      // which equals nutrient_per_container * (vol / container_mL) * freq * strength
+      // Powder grams (powderG) are NEVER used in this scaling.
       var f = freq * str;
-      if (product && product.unitType === 'persachet') {
-        var sz = parseFloat(product.sachetSize);
-        if (!isNaN(sz) && sz > 0) return (vol / sz) * f;
-        // Fallback if sachet size missing: treat "vol" as number of sachets
-        return vol * f;
+      if (!product) return (vol / 100) * f;
+      var basis = product.nutrientBasis;
+      if (!basis) basis = (product.unitType === 'persachet') ? 'perunit' : 'per100ml';
+      if (basis === 'perunit') {
+        var containerMl = getProductContainerMl(product);
+        if (containerMl > 0) return (vol / containerMl) * f;
+        console.warn('per-unit product missing container mL; cannot scale by volume', product.name);
+        return 0;
       }
       return (vol / 100) * f;
+    }
+
+    // Live helper: show equivalent per 100 mL when user types per bottle/serve values
+    function refreshNutrientBasisPreview(prefix) {
+      var box = document.getElementById(prefix + '-per100-preview');
+      if (!box) return;
+      var basis = getMilkNutrientBasis(prefix);
+      if (basis !== 'perunit') {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      var formType = getMilkFormType(prefix);
+      var ml = 0;
+      if (formType === 'pow') {
+        ml = parseFloat((document.getElementById(prefix + '-serve-vol') || {}).value);
+      } else {
+        ml = parseFloat((document.getElementById(prefix + '-bottle-vol') || {}).value);
+      }
+      if (!ml || ml <= 0) {
+        box.style.display = 'block';
+        box.innerHTML = '<span style="color:#ef4444;">Enter reconstituted / bottle volume (mL) so nutrients can be converted to per mL. Powder grams are not used for this.</span>';
+        return;
+      }
+      var kcal = parseFloat((document.getElementById(prefix + '-kcal') || {}).value);
+      var protein = parseFloat((document.getElementById(prefix + '-protein') || {}).value);
+      var parts = [];
+      if (!isNaN(kcal)) parts.push((kcal * 100 / ml).toFixed(1) + ' kcal');
+      if (!isNaN(protein)) parts.push((protein * 100 / ml).toFixed(1) + ' g protein');
+      box.style.display = 'block';
+      box.innerHTML = 'Equivalent <b>per 100 mL</b> (from container ' + ml + ' mL, not powder g): ' +
+        (parts.length ? parts.join(' · ') : 'enter nutrients above') +
+        '<br><span style="opacity:0.85;">Calculation always uses liquid volume ÷ container mL.</span>';
     }
 
     function calcSuppTotals() {
@@ -7877,6 +8273,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     }
 
     function openStockModal(editId) {
+      if (!guardEditAccess('Editing data')) return;
       stockEditId = editId || null;
       var modal = document.getElementById('stock-modal');
       var titleEl = document.getElementById('stock-modal-title');
@@ -7976,6 +8373,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     }
 
     function openCatManager(kind) {
+      if (!guardEditAccess('Managing categories')) return;
       _catMgrKind = (kind === 'ped') ? 'ped' : 'supp';
       var title = document.getElementById('cat-mgr-title');
       if (title) title.textContent = (_catMgrKind === 'ped') ? 'Paediatric Milk Categories' : 'Adult Milk Categories';
@@ -8091,6 +8489,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     }
 
     function openStockCatManager() {
+      if (!guardEditAccess('Editing data')) return;
       try {
         renderStockCatList();
         var modal = document.getElementById('stock-cat-modal');
@@ -8573,6 +8972,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     }
 
     function openFoodModal(editId) {
+      if (!guardEditAccess('Editing data')) return;
       foodEditId = editId || null;
       var modal = document.getElementById('food-modal');
       document.getElementById('food-modal-title').textContent = foodEditId ? 'Edit Food' : 'Add Food';
