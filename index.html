@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.45</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.46</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -1809,6 +1809,7 @@
         <i class="fas fa-chevron-down" id="food-settings-chevron" style="color: var(--text-secondary); transition: transform 0.2s;"></i>
       </div>
       <div id="food-settings-body" style="display:none;">
+        <button type="button" class="btn btn-secondary auth-only" onclick="clearAllFoodOptions()" style="width:100%;margin-bottom:12px;font-size:13px;">Clear all categories / textures / diets / allergens</button>
         <!-- Categories -->
         <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 10px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Food Categories</div>
         <div id="food-settings-cats"></div>
@@ -3240,10 +3241,10 @@ function fbToggleAuth() {
       fbDb.ref('foodOptions').once('value').then(function(snap) {
         var data = snap.val();
         if (data) {
-          if (data.categories) FOOD_CATEGORIES = data.categories;
-          if (data.textures) FOOD_TEXTURES = data.textures;
-          if (data.diets) FOOD_DIETS = data.diets;
-          if (data.allergens) FOOD_ALLERGENS = data.allergens;
+          if (Array.isArray(data.categories)) FOOD_CATEGORIES = data.categories;
+          if (Array.isArray(data.textures)) FOOD_TEXTURES = data.textures;
+          if (Array.isArray(data.diets)) FOOD_DIETS = data.diets;
+          if (Array.isArray(data.allergens)) FOOD_ALLERGENS = data.allergens;
           localSave('foodOptions', data);
         }
         fbDb.ref('tmhFoodDB').once('value').then(function(snap2) {
@@ -3391,10 +3392,10 @@ function fbToggleAuth() {
       }
       var cachedOpts = localLoad('foodOptions');
       if (cachedOpts) {
-        if (cachedOpts.categories && cachedOpts.categories.length > 0) FOOD_CATEGORIES = cachedOpts.categories;
-        if (cachedOpts.textures && cachedOpts.textures.length > 0) FOOD_TEXTURES = cachedOpts.textures;
-        if (cachedOpts.diets && cachedOpts.diets.length > 0) FOOD_DIETS = cachedOpts.diets;
-        if (cachedOpts.allergens && cachedOpts.allergens.length > 0) FOOD_ALLERGENS = cachedOpts.allergens;
+        if (Array.isArray(cachedOpts.categories)) FOOD_CATEGORIES = cachedOpts.categories;
+        if (Array.isArray(cachedOpts.textures)) FOOD_TEXTURES = cachedOpts.textures;
+        if (Array.isArray(cachedOpts.diets)) FOOD_DIETS = cachedOpts.diets;
+        if (Array.isArray(cachedOpts.allergens)) FOOD_ALLERGENS = cachedOpts.allergens;
         console.log('Loaded food options from local cache');
       }
       var cachedStock = localLoad('stockData');
@@ -8591,10 +8592,10 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     var tmhFoodDB = [];
     var tmhFoodNextId = 1;
 
-    var FOOD_CATEGORIES = ['穀品','奶類','蛋類','湯','肉類','調味醬類','主食','蔬菜','生果','飲品','三文治','營養補充品'];
-    var FOOD_TEXTURES = ['流質','糊餐','碎餐','軟餐','普通'];
-    var FOOD_DIETS = ['糖尿','腎','低鈉','素食','高纖','低渣'];
-    var FOOD_ALLERGENS = ['奶類','蛋','花生','堅果','大豆','小麥/麩質','魚','甲殼類','軟體動物','芝麻','芹菜','芥末','羽扇豆','亞硫酸鹽'];
+    var FOOD_CATEGORIES = [];
+    var FOOD_TEXTURES = [];
+    var FOOD_DIETS = [];
+    var FOOD_ALLERGENS = [];
 
     var foodEditId = null; // null = add mode, number = edit mode
 
@@ -8745,10 +8746,24 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
       fbSaveFoodDB();
     }
 
+    function clearAllFoodOptions() {
+      if (!guardEditAccess('Clearing food options')) return;
+      if (!confirm('Clear ALL food categories, textures, diets and allergens? You can add your own afterwards.')) return;
+      FOOD_CATEGORIES = [];
+      FOOD_TEXTURES = [];
+      FOOD_DIETS = [];
+      FOOD_ALLERGENS = [];
+      saveFoodOptions();
+      try { renderFoodSettingsLists(); } catch (e) {}
+      try { populateFoodCategories(); } catch (e2) {}
+      alert('Food option lists cleared.');
+    }
+
     function saveFoodOptions() {
       localSave('foodOptions', { categories: FOOD_CATEGORIES, textures: FOOD_TEXTURES, diets: FOOD_DIETS, allergens: FOOD_ALLERGENS });
-      if (!fbReady || !fbDataLoaded) return;
-      fbDb.ref('foodOptions').set({ categories: FOOD_CATEGORIES, textures: FOOD_TEXTURES, diets: FOOD_DIETS, allergens: FOOD_ALLERGENS });
+      if (!fbReady || !fbDataLoaded || !fbCanEdit || !fbDb) return;
+      fbDb.ref('foodOptions').set({ categories: FOOD_CATEGORIES, textures: FOOD_TEXTURES, diets: FOOD_DIETS, allergens: FOOD_ALLERGENS })
+        .catch(function(e) { console.log('foodOptions save error', e); });
     }
 
     function fbLoadFoodOptions(callback) {
@@ -8756,10 +8771,10 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
       fbDb.ref('foodOptions').once('value').then(function(snap) {
         var data = snap.val();
         if (data) {
-          if (data.categories && Array.isArray(data.categories) && data.categories.length > 0) FOOD_CATEGORIES = data.categories;
-          if (data.textures && Array.isArray(data.textures) && data.textures.length > 0) FOOD_TEXTURES = data.textures;
-          if (data.diets && Array.isArray(data.diets) && data.diets.length > 0) FOOD_DIETS = data.diets;
-          if (data.allergens && Array.isArray(data.allergens) && data.allergens.length > 0) FOOD_ALLERGENS = data.allergens;
+          if (Array.isArray(data.categories)) FOOD_CATEGORIES = data.categories;
+          if (Array.isArray(data.textures)) FOOD_TEXTURES = data.textures;
+          if (Array.isArray(data.diets)) FOOD_DIETS = data.diets;
+          if (Array.isArray(data.allergens)) FOOD_ALLERGENS = data.allergens;
           localSave('foodOptions', { categories: FOOD_CATEGORIES, textures: FOOD_TEXTURES, diets: FOOD_DIETS, allergens: FOOD_ALLERGENS });
         }
         callback();
