@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.53</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.54</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -609,6 +609,7 @@
         <!-- BMI chart -->
         <div id="gc-bmi-wrapper" style="display:none;">
           <div id="gc-bmi-label" style="font-size:13px;font-weight:600;color:var(--accent);text-align:center;padding:2px 0 6px;"></div>
+          <div id="gc-bmi-status" style="display:none;text-align:center;margin:0 0 8px;"></div>
           <div id="gc-bmi-loading" style="text-align:center;padding:30px 0;color:var(--text-secondary);font-size:13px;display:none;">
             <i class="fas fa-spinner fa-spin" style="font-size:18px;margin-bottom:6px;display:block;"></i>Loading BMI chart...
           </div>
@@ -3858,6 +3859,42 @@ function fbToggleAuth() {
       return baseLabel + '  ·  ' + band;
     }
 
+    // Weight status from BMI centile, by age:
+    // 0-60 months: <=2nd underweight, 98-99.6th overweight, >99.6th obese
+    // >60 months:  <=2nd underweight, 91-<98th overweight, >=98th obese
+    function bmiWeightStatus(sex, ageYears, bmiVal) {
+      if (bmiVal == null || isNaN(bmiVal) || bmiVal <= 0) return null;
+      var cents = hk2020InterpCentiles('bmi', sex, ageYears);
+      if (!cents) return null;
+      // cents index: [0.4, 2, 9, 25, 50, 75, 91, 98, 99.6]th centile values
+      var ageMonths = ageYears * 12;
+      var label, color, bg;
+      if (bmiVal <= cents[1]) {
+        label = 'Underweight'; color = '#1d4ed8'; bg = 'rgba(59,130,246,0.14)';
+      } else if (ageMonths <= 60) {
+        if (bmiVal > cents[8]) { label = 'Obese'; color = '#b91c1c'; bg = 'rgba(239,68,68,0.14)'; }
+        else if (bmiVal >= cents[7]) { label = 'Overweight'; color = '#c2410c'; bg = 'rgba(249,115,22,0.16)'; }
+        else { label = 'Healthy weight'; color = '#15803d'; bg = 'rgba(34,197,94,0.14)'; }
+      } else {
+        if (bmiVal >= cents[7]) { label = 'Obese'; color = '#b91c1c'; bg = 'rgba(239,68,68,0.14)'; }
+        else if (bmiVal >= cents[6]) { label = 'Overweight'; color = '#c2410c'; bg = 'rgba(249,115,22,0.16)'; }
+        else { label = 'Healthy weight'; color = '#15803d'; bg = 'rgba(34,197,94,0.14)'; }
+      }
+      return { label: label, color: color, bg: bg, ageMonths: ageMonths };
+    }
+
+    function renderBmiWeightStatus(sex, ageYears, bmiVal, band) {
+      var el = document.getElementById('gc-bmi-status');
+      if (!el) return;
+      var st = bmiWeightStatus(sex, ageYears, bmiVal);
+      if (!st) { el.style.display = 'none'; el.innerHTML = ''; return; }
+      var ageGroup = st.ageMonths <= 60 ? 'age 0-60 months' : 'age >60 months';
+      el.innerHTML = '<span style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;color:' + st.color + ';background:' + st.bg + ';">'
+        + 'BMI ' + bmiVal.toFixed(1) + (band ? ' (' + band + ' centile)' : '') + ' · ' + st.label + '</span>'
+        + '<div style="font-size:10px;color:var(--text-secondary);margin-top:3px;">' + ageGroup + ' criteria</div>';
+      el.style.display = '';
+    }
+
 
     function setPedAgeMethod(method) {
       pedAgeMethod = method;
@@ -4001,10 +4038,10 @@ function fbToggleAuth() {
 
     function drawGcDot(canvas, x, y, color) {
       var ctx = canvas.getContext('2d');
-      var r = Math.max(6, canvas.width * 0.012);
+      var r = Math.max(3, canvas.width * 0.006);
       // white halo for contrast
       ctx.beginPath();
-      ctx.arc(x, y, r + 2, 0, Math.PI * 2);
+      ctx.arc(x, y, r + 1, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.fill();
       // main dot
@@ -4012,14 +4049,14 @@ function fbToggleAuth() {
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = color || '#e11d48';
       ctx.fill();
-      ctx.lineWidth = Math.max(1.5, r * 0.25);
+      ctx.lineWidth = Math.max(1, r * 0.25);
       ctx.strokeStyle = '#fff';
       ctx.stroke();
       // crosshair
       ctx.beginPath();
       ctx.strokeStyle = color || '#e11d48';
       ctx.lineWidth = Math.max(1, r * 0.2);
-      var c = r * 1.8;
+      var c = r * 1.5;
       ctx.moveTo(x - c, y); ctx.lineTo(x + c, y);
       ctx.moveTo(x, y - c); ctx.lineTo(x, y + c);
       ctx.stroke();
@@ -4058,6 +4095,7 @@ function fbToggleAuth() {
         heightWrapper.style.display = 'none';
         bmiWrapper.style.display = 'none';
         if (dotHint) dotHint.style.display = 'none';
+        renderBmiWeightStatus(null, null, NaN, null);
         gcRenderedKey = '';
         gcLastDotKey = '';
         return;
@@ -4092,6 +4130,7 @@ function fbToggleAuth() {
           document.getElementById('gc-weight-label').textContent = formatGcCentileLabel(sexLabel2 + ' Weight (' + rangeLabel2 + ')', wBand2);
           document.getElementById('gc-height-label').textContent = formatGcCentileLabel(sexLabel2 + ' ' + heightTypeLabel2 + ' (' + rangeLabel2 + ')', hBand2);
           document.getElementById('gc-bmi-label').textContent = formatGcCentileLabel(sexLabel2 + ' BMI (' + bmiRangeLabel2 + ')', bBand2);
+          renderBmiWeightStatus(sex, ageYears, bmiVal, bBand2);
           gcLastDotKey = dotKey;
         }
         return;
@@ -4117,6 +4156,7 @@ function fbToggleAuth() {
       document.getElementById('gc-weight-label').textContent = formatGcCentileLabel(sexLabel + ' Weight (' + rangeLabel + ')', wBand);
       document.getElementById('gc-height-label').textContent = formatGcCentileLabel(sexLabel + ' ' + heightTypeLabel + ' (' + rangeLabel + ')', hBand);
       document.getElementById('gc-bmi-label').textContent = formatGcCentileLabel(sexLabel + ' BMI (' + bmiRangeLabel + ')', bBand);
+      renderBmiWeightStatus(sex, ageYears, bmiVal, bBand);
 
       var weightLoading = document.getElementById('gc-weight-loading');
       var heightLoading = document.getElementById('gc-height-loading');
