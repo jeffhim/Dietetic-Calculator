@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.50</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.51</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -1743,7 +1743,13 @@
 
       <!-- Food detail display -->
       <div id="food-detail" style="display:none;">
-        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color);">Nutrition Info</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border-color);">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent);">Nutrition Info</div>
+          <div class="auth-only" style="display:flex;gap:6px;">
+            <button type="button" id="food-detail-edit-btn" onclick="editSelectedFood()" style="border:none;background:var(--bg-tertiary);color:var(--text-primary);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;"><i class="fas fa-pen" style="margin-right:4px;"></i>Edit</button>
+            <button type="button" id="food-detail-delete-btn" onclick="deleteSelectedFood()" style="border:none;background:rgba(239,68,68,0.12);color:#ef4444;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;"><i class="fas fa-trash" style="margin-right:4px;"></i>Delete</button>
+          </div>
+        </div>
         <div id="food-detail-name" style="font-size: 16px; font-weight: 600; margin-bottom: 8px;"></div>
         <div id="food-detail-portion" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px;"></div>
         <div class="result-grid" id="food-nutrition-grid"></div>
@@ -1787,23 +1793,7 @@
     </div>
 
     <!-- Add / Manage section -->
-    <div class="card auth-only">
-      <div class="card-header" style="cursor:pointer;" onclick="toggleFoodManage()">
-        <div class="card-icon orange"><i class="fas fa-plus-circle"></i></div>
-        <div style="flex:1;">
-          <div class="card-title">Manage Foods</div>
-          <div class="card-subtitle">Add, edit or delete food items</div>
-        </div>
-        <i class="fas fa-chevron-down" id="food-manage-chevron" style="color: var(--text-secondary); transition: transform 0.2s;"></i>
-      </div>
-      <div id="food-manage-body" style="display:none;">
-        <button type="button" class="btn btn-primary" style="margin-bottom:10px;" onclick="openFoodModal()"><i class="fas fa-plus" style="margin-right:6px;"></i>Add New Food</button>
-        <input type="text" class="input-field" id="food-manage-search" placeholder="Search foods by name or category..." oninput="renderFoodManageList()" style="margin-bottom:10px;font-size:13px;padding:8px 12px;">
-        <div id="food-manage-list"></div>
-      </div>
-    </div>
-
-    <!-- Settings: Categories, Textures, Diets -->
+<!-- Settings: Categories, Textures, Diets -->
     <div class="card auth-only">
       <div class="card-header" style="cursor:pointer;" onclick="toggleFoodSettings()">
         <div class="card-icon purple"><i class="fas fa-sliders"></i></div>
@@ -2911,20 +2901,30 @@
           });
           return;
         }
-        if (admins[user.uid]) {
+        var key = emailKey(myEmail);
+        var adminEmails = access.adminEmails || {};
+        if (admins[user.uid] || adminEmails[key]) {
           fbRole = 'admin';
           fbCanEdit = true;
-        } else {
-          var key = emailKey(myEmail);
-          if (viewers[key]) {
-            fbRole = 'viewer';
-            fbCanEdit = false;
-            try { fbDb.ref('access/viewerEmails/' + key + '/uid').set(user.uid); } catch (e) {}
-          } else {
-            fbRole = null;
-            fbCanEdit = false;
-            console.log('Access: signed in but not admin or viewer');
+          // Ensure uid-based admin record exists after email invite
+          if (!admins[user.uid]) {
+            try {
+              fbDb.ref('access/admins/' + user.uid).set({
+                email: myEmail,
+                displayName: user.displayName || '',
+                createdAt: new Date().toISOString(),
+                via: 'adminEmails'
+              });
+            } catch (eA) {}
           }
+        } else if (viewers[key]) {
+          fbRole = 'viewer';
+          fbCanEdit = false;
+          try { fbDb.ref('access/viewerEmails/' + key + '/uid').set(user.uid); } catch (e) {}
+        } else {
+          fbRole = null;
+          fbCanEdit = false;
+          console.log('Access: signed in but not admin or viewer');
         }
         console.log('Access role:', fbRole, 'canEdit:', fbCanEdit);
         if (done) done();
@@ -2935,8 +2935,8 @@
         if (done) done();
       });
     }
-    function openUserAccessManager() {
-      if (fbRole !== 'admin') { alert('Only the admin can manage users.'); return; }
+        function openUserAccessManager() {
+      if (fbRole !== 'admin') { alert('Only an admin can manage accounts.'); return; }
       var old = document.getElementById('user-access-overlay');
       if (old) old.remove();
       var overlay = document.createElement('div');
@@ -2944,64 +2944,168 @@
       overlay.style.cssText = 'position:fixed;inset:0;z-index:100090;background:rgba(0,0,0,0.45);display:flex;align-items:flex-end;justify-content:center;';
       overlay.onclick = function(e) { if (e.target === overlay) overlay.remove(); };
       overlay.innerHTML =
-        '<div style="background:var(--bg-secondary);width:100%;max-width:440px;max-height:75vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px;">' +
+        '<div style="background:var(--bg-secondary);width:100%;max-width:460px;max-height:80vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
-        '<strong style="font-size:15px;">Viewer access</strong>' +
+        '<strong style="font-size:15px;">Account access</strong>' +
         '<button type="button" onclick="document.getElementById(\'user-access-overlay\').remove()" style="border:none;background:var(--bg-tertiary);width:32px;height:32px;border-radius:50%;cursor:pointer;">✕</button></div>' +
-        '<p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">Add a Gmail. They can sign in, view shared data and use calculators, but cannot add/edit/delete milk or food products.</p>' +
-        '<div style="display:flex;gap:8px;margin-bottom:12px;">' +
-        '<input type="email" id="viewer-email-input" class="input-field" placeholder="colleague@gmail.com" style="flex:1;">' +
-        '<button type="button" class="btn btn-primary" style="width:auto;padding:10px 14px;" onclick="addViewerEmail()">Add</button></div>' +
-        '<div id="viewer-email-list" style="font-size:13px;"></div></div>';
+        '<p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;"><b>Admin</b>: can edit milk &amp; food data.<br><b>User</b>: calculators &amp; search only (no edit).</p>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">' +
+        '<input type="email" id="access-email-input" class="input-field" placeholder="colleague@gmail.com">' +
+        '<div style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn btn-primary" style="flex:1;padding:10px;" onclick="addAccessAccount(\'admin\')">Add Admin</button>' +
+        '<button type="button" class="btn btn-secondary" style="flex:1;padding:10px;" onclick="addAccessAccount(\'user\')">Add User</button>' +
+        '</div></div>' +
+        '<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--accent);">ADMINS</div>' +
+        '<div id="access-admin-list" style="font-size:13px;margin-bottom:14px;"></div>' +
+        '<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--accent);">USERS (read-only)</div>' +
+        '<div id="access-user-list" style="font-size:13px;"></div>' +
+        '</div>';
       document.body.appendChild(overlay);
+      renderAccessLists();
+    }
+
+    function renderAccessLists() {
+      renderAdminEmailList();
       renderViewerEmailList();
     }
+
+    function renderAdminEmailList() {
+      var list = document.getElementById('access-admin-list');
+      if (!list || !fbDb) return;
+      list.innerHTML = '<div style="color:var(--text-secondary);font-size:12px;">Loading…</div>';
+      Promise.all([
+        fbDb.ref('access/admins').once('value'),
+        fbDb.ref('access/adminEmails').once('value')
+      ]).then(function(snaps) {
+        var byUid = snaps[0].val() || {};
+        var byEmail = snaps[1].val() || {};
+        var rows = [];
+        Object.keys(byUid).forEach(function(uid) {
+          var row = byUid[uid] || {};
+          if (!row) return;
+          rows.push({
+            key: uid,
+            kind: 'uid',
+            email: row.email || uid,
+            label: (row.displayName ? row.displayName + ' · ' : '') + (row.email || uid),
+            isSelf: fbUser && uid === fbUser.uid
+          });
+        });
+        Object.keys(byEmail).forEach(function(k) {
+          var row = byEmail[k] || {};
+          var email = normalizeEmail(row.email || k);
+          var already = rows.some(function(r) { return normalizeEmail(r.email) === email; });
+          if (already) return;
+          rows.push({
+            key: k,
+            kind: 'email',
+            email: email,
+            label: email + ' (pending sign-in)',
+            isSelf: fbUser && normalizeEmail(fbUser.email) === email
+          });
+        });
+        if (!rows.length) {
+          list.innerHTML = '<div style="color:var(--text-secondary);padding:8px 0;">No admins listed.</div>';
+          return;
+        }
+        list.innerHTML = rows.map(function(r) {
+          var safe = String(r.label).replace(/</g, '&lt;');
+          var delBtn = r.isSelf
+            ? '<span style="font-size:11px;color:var(--text-secondary);">You</span>'
+            : '<button type="button" class="access-remove-btn" data-role="admin" data-kind="' + String(r.kind).replace(/"/g, '') + '" data-key="' + String(r.key).replace(/"/g, '&quot;') + '" style="border:none;background:none;color:#ef4444;cursor:pointer;padding:6px 8px;"><i class="fas fa-times"></i></button>';
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--border-color);">' +
+            '<div><div style="font-weight:600;">' + safe + '</div>' +
+            '<div style="font-size:11px;color:var(--text-secondary);">Admin · can edit data</div></div>' + delBtn + '</div>';
+        }).join('');
+        list.querySelectorAll('.access-remove-btn').forEach(function(btn) {
+          btn.onclick = function() {
+            removeAccessAccount(btn.getAttribute('data-role'), btn.getAttribute('data-kind'), btn.getAttribute('data-key'));
+          };
+        });
+      }).catch(function(e) {
+        list.innerHTML = '<div style="color:#ef4444;">Failed: ' + (e.message || e) + '</div>';
+      });
+    }
+
     function renderViewerEmailList() {
-      var list = document.getElementById('viewer-email-list');
+      var list = document.getElementById('access-user-list') || document.getElementById('viewer-email-list');
       if (!list || !fbDb) return;
       list.innerHTML = '<div style="color:var(--text-secondary);font-size:12px;">Loading…</div>';
       fbDb.ref('access/viewerEmails').once('value').then(function(snap) {
         var data = snap.val() || {};
         var keys = Object.keys(data);
         if (!keys.length) {
-          list.innerHTML = '<div style="color:var(--text-secondary);padding:8px 0;">No viewers yet.</div>';
+          list.innerHTML = '<div style="color:var(--text-secondary);padding:8px 0;">No users yet.</div>';
           return;
         }
         list.innerHTML = keys.map(function(k) {
           var row = data[k] || {};
           var email = row.email || k;
           var safe = String(email).replace(/</g, '&lt;');
-          var keySafe = String(k).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--border-color);">' +
-            '<div><div style="font-weight:600;">' + safe + '</div><div style="font-size:11px;color:var(--text-secondary);">Viewer (read-only)</div></div>' +
-            '<button type="button" onclick="removeViewerEmail(\'' + keySafe + '\')" style="border:none;background:none;color:#ef4444;cursor:pointer;padding:6px 8px;"><i class="fas fa-times"></i></button></div>';
+            '<div><div style="font-weight:600;">' + safe + '</div>' +
+            '<div style="font-size:11px;color:var(--text-secondary);">User · view / calculate only</div></div>' +
+            '<button type="button" class="access-remove-btn" data-role="user" data-kind="email" data-key="' + String(k).replace(/"/g, '&quot;') + '" style="border:none;background:none;color:#ef4444;cursor:pointer;padding:6px 8px;"><i class="fas fa-times"></i></button></div>';
         }).join('');
+        list.querySelectorAll('.access-remove-btn').forEach(function(btn) {
+          btn.onclick = function() {
+            removeAccessAccount(btn.getAttribute('data-role'), btn.getAttribute('data-kind'), btn.getAttribute('data-key'));
+          };
+        });
       }).catch(function(e) {
-        list.innerHTML = '<div style="color:#ef4444;">Failed to load: ' + (e.message || e) + '</div>';
+        list.innerHTML = '<div style="color:#ef4444;">Failed: ' + (e.message || e) + '</div>';
       });
     }
-    function addViewerEmail() {
+
+    function addAccessAccount(role) {
       if (fbRole !== 'admin' || !fbDb || !fbUser) return;
-      var input = document.getElementById('viewer-email-input');
+      var input = document.getElementById('access-email-input') || document.getElementById('viewer-email-input');
       var email = normalizeEmail(input && input.value);
       if (!email || email.indexOf('@') < 0) { alert('Enter a valid email'); return; }
       var key = emailKey(email);
-      fbDb.ref('access/viewerEmails/' + key).set({
+      var payload = {
         email: email,
         addedBy: fbUser.uid,
         addedByEmail: normalizeEmail(fbUser.email),
         addedAt: new Date().toISOString()
+      };
+      var path = (role === 'admin') ? ('access/adminEmails/' + key) : ('access/viewerEmails/' + key);
+      var chain = Promise.resolve();
+      if (role === 'admin') {
+        chain = fbDb.ref('access/viewerEmails/' + key).remove().catch(function(){});
+      } else {
+        chain = fbDb.ref('access/adminEmails/' + key).remove().catch(function(){});
+      }
+      chain.then(function() {
+        return fbDb.ref(path).set(payload);
       }).then(function() {
         if (input) input.value = '';
-        renderViewerEmailList();
-      }).catch(function(e) { alert('Could not add viewer: ' + (e.message || e)); });
+        renderAccessLists();
+      }).catch(function(e) {
+        alert('Could not add account: ' + (e.message || e));
+      });
     }
-    function removeViewerEmail(key) {
+
+    function removeAccessAccount(role, kind, key) {
       if (fbRole !== 'admin' || !fbDb) return;
-      if (!confirm('Remove this viewer?')) return;
-      fbDb.ref('access/viewerEmails/' + key).remove().then(renderViewerEmailList)
-        .catch(function(e) { alert(e.message || e); });
+      if (!confirm('Remove this account access?')) return;
+      var ref;
+      if (role === 'admin') {
+        if (kind === 'uid') {
+          if (fbUser && key === fbUser.uid) { alert('You cannot remove yourself.'); return; }
+          ref = fbDb.ref('access/admins/' + key);
+        } else {
+          ref = fbDb.ref('access/adminEmails/' + key);
+        }
+      } else {
+        ref = fbDb.ref('access/viewerEmails/' + key);
+      }
+      ref.remove().then(renderAccessLists).catch(function(e) { alert(e.message || e); });
     }
+
+    function addViewerEmail() { addAccessAccount('user'); }
+    function removeViewerEmail(key) { removeAccessAccount('user', 'email', key); }
+
     function guardEditAccess(actionName) {
       if (fbCanEdit) return true;
       alert((actionName || 'This action') + ' is only available to the admin. You have view-only access.');
@@ -8658,7 +8762,8 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     var FOOD_DIETS = [];
     var FOOD_ALLERGENS = [];
 
-    var foodEditId = null; // null = add mode, number = edit mode
+    var foodEditId = null;
+    var selectedFoodId = null; // null = add mode, number = edit mode
 
     // ---- Settings: manage categories / textures / diets ----
     function toggleFoodSettings() {
@@ -8973,6 +9078,7 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
 
     // --- Display food detail ---
     function displayFoodDetail(food) {
+      selectedFoodId = food && food.id != null ? food.id : null;
       document.getElementById('food-detail').style.display = 'block';
       document.getElementById('food-detail-name').textContent = food.name;
       document.getElementById('food-detail-portion').textContent = (food.portion || '') + (food.wt ? ' (' + food.wt + 'g)' : '');
@@ -9155,6 +9261,15 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     function editFoodItem(id) {
       openFoodModal(id);
     }
+    function editSelectedFood() {
+      if (selectedFoodId == null) { alert('Select a food item first.'); return; }
+      openFoodModal(selectedFoodId);
+    }
+    function deleteSelectedFood() {
+      if (selectedFoodId == null) { alert('Select a food item first.'); return; }
+      confirmDeleteFood(selectedFoodId);
+    }
+
 
     function saveFoodItem() {
       try {
@@ -9260,8 +9375,10 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
       fbSaveFoodDB();
       populateFoodCategories();
       onFoodCategoryChange();
-      renderFoodManageList();
-      document.getElementById('food-detail').style.display = 'none';
+      try { renderFoodManageList(); } catch (e) {}
+      selectedFoodId = null;
+      var det = document.getElementById('food-detail');
+      if (det) det.style.display = 'none';
     }
 
     // --- Firebase: Food CRUD ---
