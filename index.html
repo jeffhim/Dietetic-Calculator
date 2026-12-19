@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.52</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.53</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -922,7 +922,7 @@
         <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">
           <i class="fas fa-chart-line" style="color:var(--accent);"></i> Tube Feed Advancement Plan
         </div>
-        <div style="font-size:11px;color:var(--text-secondary);margin:4px 0 10px;">Final goal (100%) = the regimen selected above. Each day increases by the chosen % of the final goal, reaching 100% on the last day. Feed frequency stays the same; volume per feed is scaled.</div>
+        <div style="font-size:11px;color:var(--text-secondary);margin:4px 0 10px;">Final goal (100%) = the regimen selected above. Each day increases by the chosen % of the final goal, reaching 100% on the last day. Feed frequency stays the same; volume per feed is scaled and rounded to the nearest 10 mL.</div>
         <div class="input-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
           <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Days to goal</label>
@@ -6978,22 +6978,38 @@ function fbToggleAuth() {
           dt.setDate(dt.getDate() + d);
           dateLabel = '<div style="font-size:10px;color:var(--text-secondary);font-weight:400;">' + dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</div>';
         }
+        // Round each volume per feed to the nearest 10 mL (e.g. 207 -> 210),
+        // then recalculate totals from the rounded volumes actually given.
+        function round10(v) { return Math.round(v / 10) * 10; }
+        var dayVol = 0, dayKcal = 0, dayPro = 0, dayWater = 0;
+        var kcalMissing = false, proMissing = false, waterMissing = false;
         var lines = goal.items.map(function(it) {
+          var roundedVol = round10(it.vol * f);
+          var scale = it.vol > 0 ? roundedVol / it.vol : 0;
+          dayVol += roundedVol * it.freq;
+          if (it.kcal == null) kcalMissing = true; else dayKcal += it.kcal * scale;
+          if (it.protein == null) proMissing = true; else dayPro += it.protein * scale;
+          if (it.water == null) waterMissing = true; else dayWater += it.water * scale;
           var strLabel = (it.str && it.str !== 1) ? (' Str ' + it.str) : '';
-          return escapeHtmlText(it.name) + strLabel + ' ' + Math.round(it.vol * f) + ' mL x ' + it.freq;
+          return escapeHtmlText(it.name) + strLabel + ' ' + roundedVol + ' mL x ' + it.freq;
         });
-        if (goal.dailyWater > 0) lines.push('Water ' + Math.round(goal.waterVol * f) + ' mL x ' + goal.waterFreq);
-        var kcal = goal.totals.kcal != null ? Math.round(goal.totals.kcal * f) : '--';
-        var pro = goal.totals.protein != null ? (goal.totals.protein * f).toFixed(1) : '--';
-        var water = goal.totals.water != null ? Math.round(goal.totals.water * f) : '--';
+        if (goal.dailyWater > 0) {
+          var roundedWaterVol = round10(goal.waterVol * f);
+          dayVol += roundedWaterVol * goal.waterFreq;
+          dayWater += roundedWaterVol * goal.waterFreq;
+          lines.push('Water ' + roundedWaterVol + ' mL x ' + goal.waterFreq);
+        }
+        var kcal = kcalMissing ? '--' : Math.round(dayKcal);
+        var pro = proMissing ? '--' : dayPro.toFixed(1);
+        var water = waterMissing ? '--' : Math.round(dayWater);
         html += '<tr><td><strong>Day ' + (d + 1) + '</strong>' + dateLabel + '</td>'
           + '<td>' + (Math.round(pct * 10) / 10) + '%</td>'
           + '<td style="font-size:11px;">' + lines.join('<br>') + '</td>'
-          + '<td>' + Math.round(goal.totalVol * f) + '</td>'
+          + '<td>' + Math.round(dayVol) + '</td>'
           + '<td>' + kcal + '</td><td>' + pro + '</td><td>' + water + '</td></tr>';
       }
       html += '</table></div>';
-      html += '<div style="font-size:11px;color:var(--text-secondary);margin-top:6px;">Volumes rounded to nearest 1 mL. Advance only if tolerated — this plan does not assess refeeding or aspiration risk.</div>';
+      html += '<div style="font-size:11px;color:var(--text-secondary);margin-top:6px;">Volumes per feed rounded to nearest 10 mL; totals recalculated from the rounded volumes. Advance only if tolerated — this plan does not assess refeeding or aspiration risk.</div>';
       box.innerHTML = html;
     }
 
@@ -7031,7 +7047,7 @@ function fbToggleAuth() {
         });
         totalVol += vol * freq;
         activeProducts.push(prodTrack);
-        regimen.push({ name: fm.name, vol: vol, freq: freq, str: str });
+        regimen.push({ name: fm.name, vol: vol, freq: freq, str: str, kcal: fm.kcal != null && fm.kcal !== '' ? fm.kcal * factor : null, protein: fm.protein != null && fm.protein !== '' ? fm.protein * factor : null, water: fm.water != null && fm.water !== '' ? fm.water * factor : null });
         hasAny = true;
       }
       // Water
