@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.51</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.52</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -917,6 +917,28 @@
         <input type="number" id="supp-bw" step="0.1" oninput="calcSuppTotals()">
       </div>
       <div id="supp-results-container"></div>
+      <!-- Tube feed advancement plan: final goal = regimen above -->
+      <div id="tube-plan" style="margin-top:14px;border-top:1px solid var(--border-color);padding-top:12px;">
+        <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">
+          <i class="fas fa-chart-line" style="color:var(--accent);"></i> Tube Feed Advancement Plan
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);margin:4px 0 10px;">Final goal (100%) = the regimen selected above. Each day increases by the chosen % of the final goal, reaching 100% on the last day. Feed frequency stays the same; volume per feed is scaled.</div>
+        <div class="input-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">Days to goal</label>
+            <input type="number" class="input-field" id="tube-plan-days" value="3" min="1" max="14" step="1" oninput="renderTubeFeedPlan(); saveMilkSessionState();">
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">Increase / day (% of goal)</label>
+            <input type="number" class="input-field" id="tube-plan-increment" value="25" min="1" max="100" step="1" oninput="renderTubeFeedPlan(); saveMilkSessionState();">
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">Start date</label>
+            <input type="date" class="input-field" id="tube-plan-start" oninput="renderTubeFeedPlan(); saveMilkSessionState();">
+          </div>
+        </div>
+        <div id="tube-plan-results" style="margin-top:10px;"></div>
+      </div>
       <!-- Reference next to nutrients (Adult Milk) -->
       <div id="supp-ref-compare" style="margin-top:12px;border-top:1px solid var(--border-color);padding-top:10px;">
         <div style="font-size:13px;font-weight:700;margin-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:6px;">
@@ -2307,12 +2329,13 @@
         <div class="card-icon pink"><i class="fas fa-calendar-alt"></i></div>
         <div>
           <div class="card-title">Estimated Date of Confinement</div>
-          <div class="card-subtitle">Calculate EDC from LMP or Conception</div>
+          <div class="card-subtitle">Calculate EDC from LMP or Conception, or enter a known EDC</div>
         </div>
       </div>
       <div class="segment-control">
-        <button class="segment-btn active" onclick="setEDCMethod('naegele')">Naegele's Rule</button>
-        <button class="segment-btn" onclick="setEDCMethod('conception')">Conception Date</button>
+        <button class="segment-btn active" id="edc-btn-naegele" onclick="setEDCMethod('naegele')">Naegele's Rule</button>
+        <button class="segment-btn" id="edc-btn-conception" onclick="setEDCMethod('conception')">Conception</button>
+        <button class="segment-btn" id="edc-btn-direct" onclick="setEDCMethod('direct')">Known EDC</button>
       </div>
       <div id="edc-naegele-input">
         <div class="input-group">
@@ -2326,6 +2349,16 @@
           <input type="date" class="input-field" id="conception-date" oninput="calculateEDC()">
         </div>
       </div>
+      <div id="edc-direct-input" style="display: none;">
+        <div class="input-group">
+          <label class="input-label">Estimated Date of Confinement (EDC)</label>
+          <input type="date" class="input-field" id="edc-date" oninput="calculateEDC()">
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Assessment Date (default: today)</label>
+        <input type="date" class="input-field" id="preg-assessment-date" oninput="syncPregnancyDates('assessment')">
+      </div>
       <div id="edc-results" class="result-box" style="display: none;">
         <div class="result-grid">
           <div class="result-item full">
@@ -2334,11 +2367,15 @@
           </div>
           <div class="result-item">
             <div class="result-value" id="res-edc-gestation">--</div>
-            <div class="result-label">Gestation (today)</div>
+            <div class="result-label">Gestation on Assessment Date</div>
           </div>
           <div class="result-item">
             <div class="result-value" id="res-edc-trimester">--</div>
             <div class="result-label">Trimester</div>
+          </div>
+          <div class="result-item full">
+            <div class="result-value" id="res-edc-remaining" style="font-size:18px;">--</div>
+            <div class="result-label">Time Remaining to EDC</div>
           </div>
         </div>
       </div>
@@ -2364,7 +2401,7 @@
       </div>
       <div class="input-group">
         <label class="input-label">Date to Check (default: today)</label>
-        <input type="date" class="input-field" id="preg-check-date" oninput="calculatePregnancyWeight()">
+        <input type="date" class="input-field" id="preg-check-date" oninput="syncPregnancyDates('check')">
       </div>
       <div class="info-table" style="margin-top: 14px;">
         <div class="info-table-header">Weight Gain Reference (HK Dept of Health)</div>
@@ -2400,9 +2437,13 @@
             <div class="result-value" id="res-preg-gain-range" style="font-size: 18px;">--</div>
             <div class="result-label">Expected Weight Gain Range (kg)</div>
           </div>
+          <div class="result-item full">
+            <div class="result-value" id="res-preg-bmi-rate" style="font-size: 15px;">--</div>
+            <div class="result-label">BMI Category &amp; Weekly Gain Rate Used</div>
+          </div>
         </div>
         <div class="formula-note" style="margin-top: 8px;">
-          <small><i class="fas fa-exclamation-triangle"></i> Above figures reflect T2/T3 weekly gain only. First trimester gain (BMI &lt;19: ≥2 kg; BMI ≥19: 0-2 kg) is <strong>not</strong> included — add manually.</small>
+          <small><i class="fas fa-info-circle"></i> Includes first-trimester gain prorated over 13 weeks (BMI &lt;19: 2 kg; BMI ≥19: 0-2 kg), then the BMI weekly rate above from week 13. Expected gain is capped at the total-gain reference range. Reference only — assess clinically.</small>
         </div>
       </div>
     </div>
@@ -6460,6 +6501,7 @@ function fbToggleAuth() {
 
     // === Ped Milk grid: build results HTML (always visible) ===
         var lastSuppTotals = null;
+        var lastSuppRegimen = null;
 
 
     // --- Nutrient missing-data helpers ---
@@ -6650,6 +6692,11 @@ function fbToggleAuth() {
       return {
         adult: collectMilkKindState('supp'),
         ped: collectMilkKindState('fm'),
+        tubePlan: {
+          days: (document.getElementById('tube-plan-days') || {}).value || '3',
+          increment: (document.getElementById('tube-plan-increment') || {}).value || '25',
+          start: (document.getElementById('tube-plan-start') || {}).value || ''
+        },
         savedAt: (typeof todayDateStr === 'function') ? todayDateStr() : new Date().toISOString()
       };
     }
@@ -6713,6 +6760,14 @@ function fbToggleAuth() {
       try {
         if (state.adult) applyMilkKindState('supp', state.adult);
         if (state.ped) applyMilkKindState('fm', state.ped);
+        if (state.tubePlan) {
+          var tpDays = document.getElementById('tube-plan-days');
+          var tpInc = document.getElementById('tube-plan-increment');
+          var tpStart = document.getElementById('tube-plan-start');
+          if (tpDays && state.tubePlan.days) tpDays.value = state.tubePlan.days;
+          if (tpInc && state.tubePlan.increment) tpInc.value = state.tubePlan.increment;
+          if (tpStart && state.tubePlan.start) tpStart.value = state.tubePlan.start;
+        }
         try { calcSuppTotals(); } catch (e1) {}
         try { calcFormulaTotals(); } catch (e2) {}
       } finally {
@@ -6876,6 +6931,72 @@ function fbToggleAuth() {
         '<br><span style="opacity:0.85;">Calculation always uses liquid volume ÷ container mL.</span>';
     }
 
+
+    function escapeHtmlText(v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderTubeFeedPlan() {
+      var box = document.getElementById('tube-plan-results');
+      if (!box) return;
+      var startEl = document.getElementById('tube-plan-start');
+      if (startEl && !startEl.value) {
+        var now = new Date();
+        var mm = String(now.getMonth() + 1).padStart(2, '0');
+        var dd = String(now.getDate()).padStart(2, '0');
+        startEl.value = now.getFullYear() + '-' + mm + '-' + dd;
+      }
+      if (!lastSuppRegimen || !lastSuppRegimen.items.length) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--text-secondary);">Select the final-goal regimen above first — the plan is calculated from it.</div>';
+        return;
+      }
+      var days = parseInt(document.getElementById('tube-plan-days').value, 10);
+      var increment = parseFloat(document.getElementById('tube-plan-increment').value);
+      if (!days || days < 1 || days > 14 || !increment || increment <= 0 || increment > 100) {
+        box.innerHTML = '<div style="font-size:12px;color:#ef4444;">Enter days to goal (1-14) and increase per day (1-100% of goal).</div>';
+        return;
+      }
+      var startPct = 100 - increment * (days - 1);
+      if (startPct <= 0) {
+        box.innerHTML = '<div style="font-size:12px;color:#ef4444;">This combination starts at ' + startPct.toFixed(0) + '% of goal. Reduce the daily increase or the number of days.</div>';
+        return;
+      }
+      var goal = lastSuppRegimen;
+      var startDate = null;
+      if (startEl && startEl.value) {
+        var parts = startEl.value.split('-');
+        startDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      }
+      var html = '<div style="overflow-x:auto;"><table class="supp-result-table" style="min-width:560px;">';
+      html += '<tr class="supp-section-row macro"><td>Day</td><td>% of Goal</td><td>Regimen (vol/feed x freq)</td><td>Total Vol (mL/d)</td><td>Energy (kcal/d)</td><td>Protein (g/d)</td><td>Water (mL/d)</td></tr>';
+      for (var d = 0; d < days; d++) {
+        var pct = (d === days - 1) ? 100 : startPct + increment * d;
+        var f = pct / 100;
+        var dateLabel = '';
+        if (startDate) {
+          var dt = new Date(startDate);
+          dt.setDate(dt.getDate() + d);
+          dateLabel = '<div style="font-size:10px;color:var(--text-secondary);font-weight:400;">' + dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</div>';
+        }
+        var lines = goal.items.map(function(it) {
+          var strLabel = (it.str && it.str !== 1) ? (' Str ' + it.str) : '';
+          return escapeHtmlText(it.name) + strLabel + ' ' + Math.round(it.vol * f) + ' mL x ' + it.freq;
+        });
+        if (goal.dailyWater > 0) lines.push('Water ' + Math.round(goal.waterVol * f) + ' mL x ' + goal.waterFreq);
+        var kcal = goal.totals.kcal != null ? Math.round(goal.totals.kcal * f) : '--';
+        var pro = goal.totals.protein != null ? (goal.totals.protein * f).toFixed(1) : '--';
+        var water = goal.totals.water != null ? Math.round(goal.totals.water * f) : '--';
+        html += '<tr><td><strong>Day ' + (d + 1) + '</strong>' + dateLabel + '</td>'
+          + '<td>' + (Math.round(pct * 10) / 10) + '%</td>'
+          + '<td style="font-size:11px;">' + lines.join('<br>') + '</td>'
+          + '<td>' + Math.round(goal.totalVol * f) + '</td>'
+          + '<td>' + kcal + '</td><td>' + pro + '</td><td>' + water + '</td></tr>';
+      }
+      html += '</table></div>';
+      html += '<div style="font-size:11px;color:var(--text-secondary);margin-top:6px;">Volumes rounded to nearest 1 mL. Advance only if tolerated — this plan does not assess refeeding or aspiration risk.</div>';
+      box.innerHTML = html;
+    }
+
     function calcSuppTotals() {
       var bw = parseFloat(document.getElementById('supp-bw').value);
       var totals = {};
@@ -6883,6 +7004,7 @@ function fbToggleAuth() {
       var totalVol = 0;
       var hasAny = false;
       var activeProducts = [];
+      var regimen = [];
       for (var i = 1; i <= 5; i++) {
         var selEl = document.getElementById('supp-sel-' + i);
         var strEl = document.getElementById('supp-str-' + i);
@@ -6909,6 +7031,7 @@ function fbToggleAuth() {
         });
         totalVol += vol * freq;
         activeProducts.push(prodTrack);
+        regimen.push({ name: fm.name, vol: vol, freq: freq, str: str });
         hasAny = true;
       }
       // Water
@@ -6923,6 +7046,8 @@ function fbToggleAuth() {
       if (activeProducts.length > 0) console.log('[Adult Milk] Active products: ' + activeProducts.length + ', noData fields: ' + Object.keys(noDataSet).length);
       document.getElementById('supp-results-container').innerHTML = buildSuppResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDataSet);
       lastSuppTotals = hasAny ? totals : null;
+      lastSuppRegimen = hasAny ? { items: regimen, waterVol: wVol, waterFreq: wFreq, dailyWater: dailyWater, totals: totals, totalVol: totalVol } : null;
+      renderTubeFeedPlan();
       saveMilkSessionState();
     }
 
@@ -6946,6 +7071,9 @@ function fbToggleAuth() {
       var emptyTotals = {};
       SUPP_FIELDS.forEach(function(f) { emptyTotals[f] = 0; });
       document.getElementById('supp-results-container').innerHTML = buildSuppResultsHTML(emptyTotals, 0, 0, false);
+      lastSuppTotals = null;
+      lastSuppRegimen = null;
+      renderTubeFeedPlan();
           saveMilkSessionState(true);
     }
 
@@ -8018,171 +8146,182 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
     // ===== Pregnancy Tab Functions =====
     let edcMethod = 'naegele';
 
-    function setEDCMethod(method) {
-      edcMethod = method;
-      document.querySelectorAll('#tab-pregnancy .segment-btn').forEach((btn, i) => {
-        btn.classList.toggle('active', (method === 'naegele' && i === 0) || (method === 'conception' && i === 1));
-      });
-      document.getElementById('edc-naegele-input').style.display = method === 'naegele' ? 'block' : 'none';
-      document.getElementById('edc-conception-input').style.display = method === 'conception' ? 'block' : 'none';
+    function parseLocalDate(str) {
+      if (!str) return null;
+      const parts = str.split('-');
+      if (parts.length !== 3) return null;
+      const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function localDateInputValue(d) {
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return d.getFullYear() + '-' + mm + '-' + dd;
+    }
+
+    function ensurePregnancyAssessmentDate() {
+      const today = localDateInputValue(new Date());
+      const assessEl = document.getElementById('preg-assessment-date');
+      const checkEl = document.getElementById('preg-check-date');
+      if (assessEl && !assessEl.value) assessEl.value = checkEl && checkEl.value ? checkEl.value : today;
+      if (checkEl && !checkEl.value) checkEl.value = assessEl && assessEl.value ? assessEl.value : today;
+      return parseLocalDate(assessEl ? assessEl.value : today);
+    }
+
+    function syncPregnancyDates(source) {
+      const assessEl = document.getElementById('preg-assessment-date');
+      const checkEl = document.getElementById('preg-check-date');
+      if (source === 'assessment' && assessEl && checkEl) checkEl.value = assessEl.value;
+      if (source === 'check' && assessEl && checkEl) assessEl.value = checkEl.value;
       calculateEDC();
     }
 
-    function calculateEDC() {
-      let edc = null;
-      const resultsDiv = document.getElementById('edc-results');
-
-      if (edcMethod === 'naegele') {
-        const lmpStr = document.getElementById('lmp-date').value;
-        if (!lmpStr) { resultsDiv.style.display = 'none'; calculatePregnancyWeight(); return; }
-        const lmp = new Date(lmpStr);
-        // Naegele's rule: add 1 year, subtract 3 months, add 7 days
-        edc = new Date(lmp);
-        edc.setFullYear(edc.getFullYear() + 1);
-        edc.setMonth(edc.getMonth() - 3);
-        edc.setDate(edc.getDate() + 7);
-      } else {
-        const concStr = document.getElementById('conception-date').value;
-        if (!concStr) { resultsDiv.style.display = 'none'; calculatePregnancyWeight(); return; }
-        const conc = new Date(concStr);
-        // Conception method: add 266 days
-        edc = new Date(conc);
-        edc.setDate(edc.getDate() + 266);
-      }
-
-      const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' };
-      document.getElementById('res-edc-date').textContent = edc.toLocaleDateString('en-GB', options);
-
-      // Calculate gestation weeks+days and trimester from today
-      // Use local date parts to avoid UTC timezone mismatch
-      const lmpDate = new Date(edc);
-      lmpDate.setDate(lmpDate.getDate() - 280);
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const lmpLocal = new Date(lmpDate.getFullYear(), lmpDate.getMonth(), lmpDate.getDate());
-      const daysDiff = Math.round((today - lmpLocal) / (1000 * 60 * 60 * 24));
-      const gestWeeks = Math.floor(daysDiff / 7);
-      const gestDays = daysDiff % 7;
-
-      if (daysDiff >= 0 && daysDiff <= 294) {
-        document.getElementById('res-edc-gestation').textContent = gestWeeks + '+' + gestDays;
-        let trimester;
-        if (gestWeeks < 13 || (gestWeeks === 13 && gestDays === 0)) trimester = '1st';
-        else if (gestWeeks < 27) trimester = '2nd';
-        else trimester = '3rd';
-        document.getElementById('res-edc-trimester').textContent = trimester;
-      } else {
-        document.getElementById('res-edc-gestation').textContent = daysDiff < 0 ? 'Not yet' : 'Past due';
-        document.getElementById('res-edc-trimester').textContent = '--';
-      }
-
-      resultsDiv.style.display = 'block';
-
-      // Auto-fill check date if empty
-      const checkDateInput = document.getElementById('preg-check-date');
-      if (!checkDateInput.value) {
-        checkDateInput.value = new Date().toISOString().split('T')[0];
-      }
-      calculatePregnancyWeight();
+    function setEDCMethod(method) {
+      edcMethod = method;
+      ['naegele', 'conception', 'direct'].forEach(function(m) {
+        const btn = document.getElementById('edc-btn-' + m);
+        if (btn) btn.classList.toggle('active', m === method);
+      });
+      document.getElementById('edc-naegele-input').style.display = method === 'naegele' ? 'block' : 'none';
+      document.getElementById('edc-conception-input').style.display = method === 'conception' ? 'block' : 'none';
+      document.getElementById('edc-direct-input').style.display = method === 'direct' ? 'block' : 'none';
+      calculateEDC();
     }
 
     function getEDCDate() {
+      if (edcMethod === 'direct') {
+        return parseLocalDate(document.getElementById('edc-date').value);
+      }
       if (edcMethod === 'naegele') {
-        const lmpStr = document.getElementById('lmp-date').value;
-        if (!lmpStr) return null;
-        const lmp = new Date(lmpStr);
+        const lmp = parseLocalDate(document.getElementById('lmp-date').value);
+        if (!lmp) return null;
+        // Naegele's rule: add 1 year, subtract 3 months, add 7 days
         const edc = new Date(lmp);
         edc.setFullYear(edc.getFullYear() + 1);
         edc.setMonth(edc.getMonth() - 3);
         edc.setDate(edc.getDate() + 7);
         return edc;
-      } else {
-        const concStr = document.getElementById('conception-date').value;
-        if (!concStr) return null;
-        const conc = new Date(concStr);
-        const edc = new Date(conc);
-        edc.setDate(edc.getDate() + 266);
-        return edc;
       }
+      const conc = parseLocalDate(document.getElementById('conception-date').value);
+      if (!conc) return null;
+      // Conception method: add 266 days
+      const edc = new Date(conc);
+      edc.setDate(edc.getDate() + 266);
+      return edc;
+    }
+
+    // Gestation on a given date, back-calculated from EDC (EDC = 40+0, i.e. LMP + 280 days)
+    function gestationFromEDC(edc, onDate) {
+      const lmp = new Date(edc);
+      lmp.setDate(lmp.getDate() - 280);
+      const days = Math.round((onDate - lmp) / (1000 * 60 * 60 * 24));
+      return { days: days, weeks: Math.floor(days / 7), extraDays: ((days % 7) + 7) % 7 };
+    }
+
+    function trimesterFromGestationDays(days) {
+      if (days <= 91) return '1st';        // up to 13+0
+      if (days < 189) return '2nd';        // 13+1 to 26+6
+      return '3rd';                        // 27+0 onwards
+    }
+
+    function calculateEDC() {
+      const resultsDiv = document.getElementById('edc-results');
+      const assessmentDate = ensurePregnancyAssessmentDate();
+      const edc = getEDCDate();
+      if (!edc || !assessmentDate) {
+        resultsDiv.style.display = 'none';
+        calculatePregnancyWeight();
+        return;
+      }
+
+      const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' };
+      document.getElementById('res-edc-date').textContent = edc.toLocaleDateString('en-GB', options);
+
+      const gest = gestationFromEDC(edc, assessmentDate);
+      if (gest.days >= 0 && gest.days <= 294) {
+        document.getElementById('res-edc-gestation').textContent = gest.weeks + '+' + gest.extraDays;
+        document.getElementById('res-edc-trimester').textContent = trimesterFromGestationDays(gest.days);
+      } else {
+        document.getElementById('res-edc-gestation').textContent = gest.days < 0 ? 'Not yet' : 'Past due';
+        document.getElementById('res-edc-trimester').textContent = '--';
+      }
+
+      const remainDays = Math.round((edc - assessmentDate) / (1000 * 60 * 60 * 24));
+      let remainText;
+      if (remainDays > 0) remainText = Math.floor(remainDays / 7) + ' wks ' + (remainDays % 7) + ' days (' + remainDays + ' days)';
+      else if (remainDays === 0) remainText = 'EDC is the assessment date';
+      else remainText = Math.abs(remainDays) + ' days past EDC';
+      document.getElementById('res-edc-remaining').textContent = remainText;
+
+      resultsDiv.style.display = 'block';
+      calculatePregnancyWeight();
     }
 
     function calculatePregnancyWeight() {
       const resultsDiv = document.getElementById('preg-weight-results');
       const preWeight = parseFloat(document.getElementById('preg-weight').value);
       const bmi = parseFloat(document.getElementById('preg-bmi').value);
-      const checkDateStr = document.getElementById('preg-check-date').value;
+      const checkDate = ensurePregnancyAssessmentDate();
       const edc = getEDCDate();
 
-      if (!preWeight || !bmi || !checkDateStr || !edc) {
+      if (!preWeight || !bmi || !checkDate || !edc) {
         resultsDiv.style.display = 'none';
+        if (typeof calculatePregnancyRequirements === 'function') calculatePregnancyRequirements();
         return;
       }
 
-      // LMP = EDC - 280 days
-      const lmpDate = new Date(edc);
-      lmpDate.setDate(lmpDate.getDate() - 280);
+      const gest = gestationFromEDC(edc, checkDate);
+      const weeks = gest.days / 7;
 
-      // Parse check date using local timezone to avoid UTC mismatch
-      const cdParts = checkDateStr.split('-');
-      const checkDate = new Date(parseInt(cdParts[0]), parseInt(cdParts[1]) - 1, parseInt(cdParts[2]));
-      const lmpLocal = new Date(lmpDate.getFullYear(), lmpDate.getMonth(), lmpDate.getDate());
-      const daysDiff = Math.round((checkDate - lmpLocal) / (1000 * 60 * 60 * 24));
-      const weeks = daysDiff / 7;
-
-      if (weeks < 0 || weeks > 42) {
+      if (gest.days < 0 || gest.days > 294) {
         resultsDiv.style.display = 'none';
+        calculatePregnancyRequirements();
         return;
       }
 
-      // Determine BMI category (HK Dept of Health cutoffs)
-      // weeklyLow/weeklyHigh = Avg/Week from reference table for T2 & T3
-      let bmiCategory, weeklyLow, weeklyHigh;
+      // BMI category, weekly gain rate (T2 & T3) and total gain reference
+      // (HK Dept of Health / Wong et al. total gain for Chinese women, as tabled above)
+      let bmiCategory, weeklyLow, weeklyHigh, totalLow, totalHigh;
       if (bmi < 19) {
-        bmiCategory = 'Underweight (BMI < 19)';
-        weeklyLow = 0.52; weeklyHigh = 0.67;
+        bmiCategory = 'BMI < 19';
+        weeklyLow = 0.52; weeklyHigh = 0.67; totalLow = 13; totalHigh = 16.7;
       } else if (bmi <= 23.5) {
-        bmiCategory = 'Normal (BMI 19-23.5)';
-        weeklyLow = 0.44; weeklyHigh = 0.66;
+        bmiCategory = 'BMI 19-23.5';
+        weeklyLow = 0.44; weeklyHigh = 0.66; totalLow = 11; totalHigh = 16.4;
       } else {
-        bmiCategory = 'Overweight (BMI > 23.5)';
-        weeklyLow = 0.28; weeklyHigh = 0.58;
+        bmiCategory = 'BMI > 23.5';
+        weeklyLow = 0.28; weeklyHigh = 0.58; totalLow = 7.1; totalHigh = 14.4;
       }
 
-      // Calculate expected weight gain at current week
-      // T1 gain (0-2 kg) is EXCLUDED — user adds manually
+      // First-trimester gain prorated over 13 weeks, then BMI weekly rate.
+      // BMI <19 aims for at least 2 kg in T1; BMI >=19 aims 0-2 kg.
+      const t1Low = bmi < 19 ? 2 : 0;
+      const t1High = 2;
       let gainLow, gainHigh;
       if (weeks <= 13) {
-        // First trimester: no T2/T3 gain yet
-        gainLow = 0;
-        gainHigh = 0;
+        gainLow = t1Low * weeks / 13;
+        gainHigh = t1High * weeks / 13;
       } else {
-        // After T1: (weeks beyond 13) × avg weekly rate from table only
-        const weeksAfterT1 = weeks - 13;
-        gainLow = weeksAfterT1 * weeklyLow;
-        gainHigh = weeksAfterT1 * weeklyHigh;
+        gainLow = t1Low + (weeks - 13) * weeklyLow;
+        gainHigh = t1High + (weeks - 13) * weeklyHigh;
       }
+      // Do not project beyond the total-gain reference range
+      gainLow = Math.min(gainLow, totalLow);
+      gainHigh = Math.min(gainHigh, totalHigh);
+      if (gainHigh < gainLow) gainHigh = gainLow;
 
       const refWeightLow = preWeight + gainLow;
       const refWeightHigh = preWeight + gainHigh;
 
-      // Trimester
-      let trimester;
-      if (weeks <= 13) trimester = '1st';
-      else if (weeks <= 26) trimester = '2nd';
-      else trimester = '3rd';
-
-      // Display
-      document.getElementById('res-preg-weeks').textContent = Math.floor(weeks) + '+' + Math.floor(daysDiff % 7);
-      document.getElementById('res-preg-trimester').textContent = trimester;
-
-      // Underweight: show "≥" (no upper limit)
-      if (bmi < 19) {
-        document.getElementById('res-preg-ref-weight').textContent = '≥ ' + refWeightLow.toFixed(1) + ' kg';
-        document.getElementById('res-preg-gain-range').textContent = '≥ +' + gainLow.toFixed(1) + ' kg';
-      } else {
-        document.getElementById('res-preg-ref-weight').textContent = refWeightLow.toFixed(1) + ' - ' + refWeightHigh.toFixed(1) + ' kg';
-        document.getElementById('res-preg-gain-range').textContent = '+' + gainLow.toFixed(1) + ' - +' + gainHigh.toFixed(1) + ' kg';
-      }
+      document.getElementById('res-preg-weeks').textContent = gest.weeks + '+' + gest.extraDays;
+      document.getElementById('res-preg-trimester').textContent = trimesterFromGestationDays(gest.days);
+      document.getElementById('res-preg-ref-weight').textContent =
+        refWeightLow.toFixed(1) + ' - ' + refWeightHigh.toFixed(1) + ' kg';
+      document.getElementById('res-preg-gain-range').textContent =
+        '+' + gainLow.toFixed(1) + ' - +' + gainHigh.toFixed(1) + ' kg';
+      document.getElementById('res-preg-bmi-rate').textContent =
+        bmiCategory + ' · ' + weeklyLow.toFixed(2) + '-' + weeklyHigh.toFixed(2) + ' kg/week';
       resultsDiv.style.display = 'block';
       calculatePregnancyRequirements();
     }
@@ -9544,9 +9683,14 @@ function buildFormulaResultsHTML(totals, totalVol, bw, hasAny, missingMap, noDat
         // Restore last milk calc selections (local first; Firebase overwrites after sign-in)
         setTimeout(function() { try { loadMilkSessionState(); } catch (eR) { console.log(eR); } }, 200);
 
-        var todayStr = new Date().toISOString().split('T')[0];
+        var todayStr = localDateInputValue(new Date());
         var pregEl = document.getElementById('preg-check-date');
         if (pregEl) pregEl.value = todayStr;
+        var pregAssessEl = document.getElementById('preg-assessment-date');
+        if (pregAssessEl) pregAssessEl.value = todayStr;
+        var tubeStartEl = document.getElementById('tube-plan-start');
+        if (tubeStartEl && !tubeStartEl.value) tubeStartEl.value = todayStr;
+        try { renderTubeFeedPlan(); } catch (eT) { console.log(eT); }
         var pedAssessEl = document.getElementById('ped-assess-date');
         if (pedAssessEl) pedAssessEl.value = todayStr;
 
