@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.55</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.56</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -3782,19 +3782,40 @@ function fbToggleAuth() {
     };
     // Axis calibration as fractions of canvas size (scale-independent)
     // x: age axis left→right; y: value axis top(max)→bottom(min)
+    // Calibrated per sex from the HK2020 chart PDF gridlines (2026-12-23):
+    // L/R are the ageMin/ageMax gridlines (the plot border extends past ageMax),
+    // T/B are the valMax/valMin lines. Direct age entry plots exactly on that
+    // age line; DOB entry plots at the exact fractional age.
     var gcAxisCal = {
-      weight: {
-        '0-2':  { L: 0.178, R: 0.904, T: 0.139, B: 0.765, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 1, valMax: 18 },
-        '2-18': { L: 0.082, R: 0.925, T: 0.140, B: 0.799, ageMin: 2, ageMax: 18, ageUnit: 'years',  valMin: 0, valMax: 130 }
+      male: {
+        weight: {
+          '0-2':  { L: 0.1784, R: 0.8719, T: 0.1383, B: 0.7661, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 1, valMax: 18 },
+          '2-18': { L: 0.0738, R: 0.7987, T: 0.1399, B: 0.7998, ageMin: 2, ageMax: 18, ageUnit: 'years',  valMin: 0, valMax: 130 }
+        },
+        height: {
+          '0-2':  { L: 0.1755, R: 0.8526, T: 0.1638, B: 0.7766, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 40, valMax: 100 },
+          '2-18': { L: 0.0751, R: 0.8021, T: 0.1305, B: 0.7927, ageMin: 2, ageMax: 18, ageUnit: 'years',  valMin: 70, valMax: 200 }
+        },
+        bmi: {
+          '0-2':  { L: 0.1619, R: 0.8796, T: 0.1297, B: 0.7806, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 10, valMax: 25 },
+          '2-5':  { L: 0.0813, R: 0.8214, T: 0.1309, B: 0.8005, ageMin: 2, ageMax: 5,  ageUnit: 'years',  valMin: 10, valMax: 25 },
+          '5-18': { L: 0.1527, R: 0.8912, T: 0.1246, B: 0.7884, ageMin: 5, ageMax: 18, ageUnit: 'years',  valMin: 10, valMax: 45 }
+        }
       },
-      height: {
-        '0-2':  { L: 0.175, R: 0.885, T: 0.163, B: 0.777, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 40, valMax: 100 },
-        '2-18': { L: 0.082, R: 0.936, T: 0.130, B: 0.792, ageMin: 2, ageMax: 18, ageUnit: 'years',  valMin: 70, valMax: 200 }
-      },
-      bmi: {
-        '0-2':  { L: 0.161, R: 0.914, T: 0.129, B: 0.780, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 10, valMax: 25 },
-        '2-5':  { L: 0.086, R: 0.935, T: 0.130, B: 0.800, ageMin: 2, ageMax: 5,  ageUnit: 'years',  valMin: 10, valMax: 25 },
-        '5-18': { L: 0.152, R: 0.921, T: 0.123, B: 0.787, ageMin: 5, ageMax: 18, ageUnit: 'years',  valMin: 10, valMax: 45 }
+      female: {
+        weight: {
+          '0-2':  { L: 0.1732, R: 0.8743, T: 0.1368, B: 0.7716, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 1, valMax: 16 },
+          '2-18': { L: 0.0920, R: 0.8003, T: 0.1411, B: 0.7861, ageMin: 2, ageMax: 18, ageUnit: 'years',  valMin: 0, valMax: 90 }
+        },
+        height: {
+          '0-2':  { L: 0.1757, R: 0.8420, T: 0.1716, B: 0.7743, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 40, valMax: 95 },
+          '2-18': { L: 0.0839, R: 0.7954, T: 0.1403, B: 0.7884, ageMin: 2, ageMax: 18, ageUnit: 'years',  valMin: 70, valMax: 190 }
+        },
+        bmi: {
+          '0-2':  { L: 0.1620, R: 0.8920, T: 0.1415, B: 0.8025, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 10, valMax: 25 },
+          '2-5':  { L: 0.0863, R: 0.8165, T: 0.1477, B: 0.8096, ageMin: 2, ageMax: 5,  ageUnit: 'years',  valMin: 10, valMax: 25 },
+          '5-18': { L: 0.1614, R: 0.8796, T: 0.1481, B: 0.7939, ageMin: 5, ageMax: 18, ageUnit: 'years',  valMin: 10, valMax: 38 }
+        }
       }
     };
     var gcPdfDoc = null;
@@ -4062,7 +4083,7 @@ function fbToggleAuth() {
       ctx.stroke();
     }
 
-    function applyGcDots(chartType, ageYears, value) {
+    function applyGcDots(chartType, sex, ageYears, value) {
       var canvas = document.getElementById('gc-' + chartType + '-canvas');
       if (!canvas || !canvas.width) return false;
       var base = gcBaseImages[chartType];
@@ -4073,7 +4094,7 @@ function fbToggleAuth() {
       var rangeKey;
       if (chartType === 'bmi') rangeKey = getGcBmiRange(ageYears);
       else rangeKey = getGcRange(ageYears);
-      var cal = gcAxisCal[chartType] && gcAxisCal[chartType][rangeKey];
+      var cal = gcAxisCal[sex] && gcAxisCal[sex][chartType] && gcAxisCal[sex][chartType][rangeKey];
       var pt = gcValueToPixel(cal, canvas, ageYears, value);
       if (!pt) return false;
       drawGcDot(canvas, pt.x, pt.y, '#e11d48');
@@ -4117,9 +4138,9 @@ function fbToggleAuth() {
       // If pages already rendered, only update dots
       if (newKey === gcRenderedKey) {
         if (dotKey !== gcLastDotKey) {
-          applyGcDots('weight', ageYears, weightKg);
-          applyGcDots('height', ageYears, heightCm);
-          applyGcDots('bmi', ageYears, bmiVal);
+          applyGcDots('weight', sex, ageYears, weightKg);
+          applyGcDots('height', sex, ageYears, heightCm);
+          applyGcDots('bmi', sex, ageYears, bmiVal);
           var wBand2 = hk2020CentileBand('weight', sex, ageYears, weightKg);
           var hBand2 = hk2020CentileBand('height', sex, ageYears, heightCm);
           var bBand2 = hk2020CentileBand('bmi', sex, ageYears, bmiVal);
@@ -4181,19 +4202,19 @@ function fbToggleAuth() {
         await Promise.all([
           renderPdfPageToCanvas(weightPage, weightCanvas).then(function() {
             gcBaseImages.weight = weightCanvas.getContext('2d').getImageData(0, 0, weightCanvas.width, weightCanvas.height);
-            applyGcDots('weight', ageYears, weightKg);
+            applyGcDots('weight', sex, ageYears, weightKg);
             weightLoading.style.display = 'none';
             weightCanvas.style.display = '';
           }),
           renderPdfPageToCanvas(heightPage, heightCanvas).then(function() {
             gcBaseImages.height = heightCanvas.getContext('2d').getImageData(0, 0, heightCanvas.width, heightCanvas.height);
-            applyGcDots('height', ageYears, heightCm);
+            applyGcDots('height', sex, ageYears, heightCm);
             heightLoading.style.display = 'none';
             heightCanvas.style.display = '';
           }),
           renderPdfPageToCanvas(bmiPage, bmiCanvas).then(function() {
             gcBaseImages.bmi = bmiCanvas.getContext('2d').getImageData(0, 0, bmiCanvas.width, bmiCanvas.height);
-            applyGcDots('bmi', ageYears, bmiVal);
+            applyGcDots('bmi', sex, ageYears, bmiVal);
             bmiLoading.style.display = 'none';
             bmiCanvas.style.display = '';
           })
