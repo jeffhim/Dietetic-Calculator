@@ -342,7 +342,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.56</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.57</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>
@@ -3812,8 +3812,8 @@ function fbToggleAuth() {
           '2-18': { L: 0.0839, R: 0.7954, T: 0.1403, B: 0.7884, ageMin: 2, ageMax: 18, ageUnit: 'years',  valMin: 70, valMax: 190 }
         },
         bmi: {
-          '0-2':  { L: 0.1620, R: 0.8920, T: 0.1415, B: 0.8025, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 10, valMax: 25 },
-          '2-5':  { L: 0.0863, R: 0.8165, T: 0.1477, B: 0.8096, ageMin: 2, ageMax: 5,  ageUnit: 'years',  valMin: 10, valMax: 25 },
+          '0-2':  { L: 0.1620, R: 0.8920, T: 0.1415, B: 0.8025, ageMin: 0, ageMax: 24, ageUnit: 'months', valMin: 10, valMax: 22 },
+          '2-5':  { L: 0.0863, R: 0.8165, T: 0.1477, B: 0.8096, ageMin: 2, ageMax: 5,  ageUnit: 'years',  valMin: 10, valMax: 22 },
           '5-18': { L: 0.1614, R: 0.8796, T: 0.1481, B: 0.7939, ageMin: 5, ageMax: 18, ageUnit: 'years',  valMin: 10, valMax: 38 }
         }
       }
