@@ -149,6 +149,23 @@
       border-radius: 10px;
       position: relative;
     }
+    /* App shell: header + scrolling tab content + bottom bar in a flex column,
+       so the bottom bar is always at the screen bottom (iOS fixed-position
+       bars can float mid-screen after keyboard/scroll viewport shifts). */
+    html, body { height: 100%; }
+    body {
+      height: 100vh; height: 100dvh;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      padding: 0 !important;
+    }
+    .header { position: relative; top: auto; left: auto; right: auto; flex: 0 0 auto; }
+    .tab-content {
+      flex: 1 1 auto; min-height: 0;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .tab-bar { position: relative; bottom: auto; left: auto; right: auto; flex: 0 0 auto; }
     .tab-item.active { color: var(--tab-active); font-weight: 700; }
     .tab-item.active i { transform: scale(1.1); }
     .tab-item i { font-size: 20px; transition: transform 0.25s; }
@@ -342,7 +359,7 @@
 </head>
 <body>
   <div class="header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.57</span></h1>
+    <h1>Dietetic Calculator <span style="font-size:9px;font-weight:400;opacity:0.55;">v12.58</span></h1>
     <div class="header-actions">
       <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Toggle light / dark" aria-label="Toggle theme"><i class="fas fa-moon" id="theme-toggle-icon"></i></button>
       <button type="button" id="fb-users-btn" onclick="openUserAccessManager()" title="Manage viewers" style="display:none;background:rgba(255,255,255,0.25);border:none;border-radius:14px;padding:4px 8px;font-size:11px;color:#fff;cursor:pointer;align-items:center;gap:4px;font-family:inherit;touch-action:manipulation;"><i class="fas fa-user-plus" style="font-size:12px;"></i></button>

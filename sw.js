@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dietetic-calculator-v11';
+const CACHE_NAME = 'dietetic-calculator-v12';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
